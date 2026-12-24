@@ -144,7 +144,7 @@ def place(lib, name, ref, value, x, y, rot=0, show_ref=False, ref_offset=(0.0, 0
     return fp
 
 
-def silk_text(s, x, y, size=0.9, thick=0.16, layer=pcbnew.F_SilkS, rot=0, bold=False, hjust=None):
+def silk_text(s, x, y, size=0.9, thick=0.16, layer=pcbnew.F_SilkS, rot=0, bold=False, hjust=None, knockout=False):
     t = pcbnew.PCB_TEXT(b)
     t.SetText(s); t.SetPosition(pt(x, y)); t.SetLayer(layer)
     t.SetTextSize(VECTOR2I(FromMM(size), FromMM(size)))
@@ -155,8 +155,102 @@ def silk_text(s, x, y, size=0.9, thick=0.16, layer=pcbnew.F_SilkS, rot=0, bold=F
         t.SetMirrored(True)  # reads upright when the board is viewed from the back
     if hjust is not None:
         t.SetHorizJustify(hjust)
+    if knockout:
+        # KiCad knockout: solid silkscreen box with the glyphs cut out (dark soldermask letters)
+        t.SetIsKnockout(True)
     b.Add(t)
     return t
+
+
+# Silkscreen QR code linking to the project repository.
+QR_URL = "https://github.com/JohnAtMorlock/pico2-hall-camera"
+
+
+QR_ROWS = [
+    "11111110011110100010001111111",
+    "10000010000001101100001000001",
+    "10111010010010100010001011101",
+    "10111010101011101001101011101",
+    "10111010100100101011101011101",
+    "10000010011011001010101000001",
+    "11111110101010101010101111111",
+    "00000000010110000001100000000",
+    "11000111011001000101000011000",
+    "01101100101101110001010110110",
+    "00110110010000110000000010000",
+    "11011100101000100011010001000",
+    "11010110011110010100101100001",
+    "00100000001101011110101110011",
+    "11010110011000011000110011100",
+    "00111100011000110001000110101",
+    "11000011110111100101010101100",
+    "10011101010100010111001110111",
+    "11110110111101110001000011001",
+    "10001101011010110000101000000",
+    "10011011111011100101111110111",
+    "00000000111101110000100011000",
+    "11111110111000111111101011100",
+    "10000010110110010011100010001",
+    "10111010000110011001111111011",
+    "10111010001101011111110001111",
+    "10111010001000111001111111110",
+    "10000010110000110010001101101",
+    "11111110100111000101001110100",
+]
+
+
+def qr_matrix(url=QR_URL):
+    """QR module matrix (True = dark module) for QR_URL: version 3, ECC L, mask 5 (29 x 29).
+    Generated with segno; embedded so the board generator needs no extra packages."""
+    if url != QR_URL:
+        raise ValueError("QR_ROWS only encodes " + QR_URL)
+    return [[ch == "1" for ch in row] for row in QR_ROWS]
+
+
+def silk_rect(xa, ya, xb, yb, layer=pcbnew.F_SilkS):
+    r = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_RECT)
+    r.SetStart(pt(xa, ya)); r.SetEnd(pt(xb, yb))
+    r.SetLayer(layer); r.SetWidth(0); r.SetFilled(True)
+    b.Add(r)
+    return r
+
+
+def silk_qr(cx, cy, module=0.32, quiet=2, layer=pcbnew.F_SilkS):
+    """Dark-on-light QR code on white silkscreen: a solid white silkscreen square (QR +
+    quiet zone) in which the DARK modules are left unprinted, showing the matte-black
+    soldermask. Light modules and the quiet zone stay white."""
+    m = qr_matrix()
+    n = len(m)
+    N = n + 2 * quiet
+    tot = N * module
+    x0, y0 = cx - tot / 2.0, cy - tot / 2.0
+    dark = [[False] * N for _ in range(N)]
+    for r in range(n):
+        for c in range(n):
+            dark[r + quiet][c + quiet] = m[r][c]
+    open_runs = {}
+    rects = []
+    for r in range(N + 1):
+        runs = set()
+        if r < N:
+            c = 0
+            while c < N:
+                if not dark[r][c]:
+                    c2 = c
+                    while c2 < N and not dark[r][c2]:
+                        c2 += 1
+                    runs.add((c, c2)); c = c2
+                else:
+                    c += 1
+        for key in list(open_runs):
+            if key not in runs:
+                rects.append((key[0], key[1], open_runs.pop(key), r))
+        for key in runs:
+            if key not in open_runs:
+                open_runs[key] = r
+    for (ca, cb, ra, rb) in rects:
+        silk_rect(x0 + ca * module, y0 + ra * module, x0 + cb * module, y0 + rb * module, layer)
+    return len(rects), tot
 
 
 def silk_dot(x, y, dia=0.5, layer=pcbnew.F_SilkS):
@@ -216,6 +310,12 @@ for i, (hx, hy) in enumerate([(X0 + 5, Y0 + 5), (X1 - 5, Y0 + 5), (X0 + 5, Y1 - 
 
 # 2. RP2350 MODULE: Raspberry Pi Pico 2, vertical, USB at top, left side
 PICO_X, PICO_Y = X0 + 21.0, Y0 + 30.0
+# Rev 1.4 USB-edge fix: move the Pico 2 up so the front lip of its micro-USB receptacle
+# (3D model y = +26.80 mm from the module centre) sits ~0.8 mm past the top board edge (Y0),
+# so a USB plug's overmould never lands on the carrier.
+PICO_DY = -4.0
+PICO_Y0 = PICO_Y          # original centre; routes that stay put are referenced to this row
+PICO_Y = PICO_Y + PICO_DY
 pico_nets = {
     "40": "+5V_VBUS",
     "36": "+3V3",
@@ -231,7 +331,7 @@ pico_nets = {
 u1 = place(
     "Module", "RaspberryPi_Pico_SMD",
     "U1", "Raspberry Pi Pico 2 (RP2350)", PICO_X, PICO_Y, rot=0,
-    show_ref=True, ref_offset=(0.0, -27.6),
+    show_ref=True, ref_offset=(0.0, -27.6),  # repositioned below the module after the USB-edge shift
     pad_nets=pico_nets,
     mpn="SC1631", desc="Raspberry Pi Pico 2 module (RP2350A, 4 MB flash, USB, 3.3 V regulator)"
 )
@@ -378,12 +478,13 @@ add_via(137.4, p36[1], "+3V3", size=0.60, drill=0.30)
 p40 = pad_xy(u1, "40")
 add_ortho_track([p40, (132.9, p40[1])], "+5V_VBUS", width=0.50, layer=pcbnew.F_Cu)
 add_via(132.9, p40[1], "+5V_VBUS", size=0.60, drill=0.30)
-add_ortho_track([(132.9, p40[1]), (108.2, p40[1]), (108.2, 137.3), (162.0, 137.3)], "+5V_VBUS", width=0.50, layer=pcbnew.B_Cu)
+VBUS_Y0 = p40[1] - PICO_DY  # original pin-40 row (85.87): B.Cu trunk + C16 feed stay here
+add_ortho_track([(132.9, p40[1]), (132.9, VBUS_Y0), (108.2, VBUS_Y0), (108.2, 137.3), (162.0, 137.3)], "+5V_VBUS", width=0.50, layer=pcbnew.B_Cu)
 add_via(162.0, 137.3, "+5V_VBUS", size=0.60, drill=0.30)
 
 # TP5 (+5V_VBUS) tap from Pico pin 40 via F.Cu
 tp5_xy = pad_xy(tp_fps["TP5"], "1")
-add_ortho_track([(132.9, p40[1]), (140.4, p40[1]), (140.4, tp5_xy[1]), tp5_xy], "+5V_VBUS", width=0.25, layer=pcbnew.F_Cu)
+add_ortho_track([(132.9, p40[1]), (132.9, VBUS_Y0), (140.4, VBUS_Y0), (140.4, tp5_xy[1]), tp5_xy], "+5V_VBUS", width=0.25, layer=pcbnew.F_Cu)
 
 # TP1 (+3V3) & TP2 (GND) -> direct via right beside pad
 tp1_xy = pad_xy(tp_fps["TP1"], "1")
@@ -612,7 +713,7 @@ add_via(r6_p1[0] - 1.0, r6_p1[1], "+3V3", size=0.50, drill=0.25)
 # C16: 4.7 uF 16 V X7R 0805 bulk on +5V_VBUS, right of Pico 2 pin 40 (USB inrush < 10 uF)
 c16 = place(
     "Capacitor_SMD", "C_0805_2012Metric", "C16", "4.7uF 16V",
-    135.2, 88.3, rot=270, show_ref=True, ref_offset=(2.0, 0.0),
+    135.2, 89.3, rot=270, show_ref=True, ref_offset=(2.0, 0.0),  # moved 1.0 mm down: clear of the shifted Pico GND label
     pad_nets={"1": "+5V_VBUS", "2": "GND"},
     mpn="", desc="4.7uF 16V X7R 0805 VBUS Bulk (near Pico 2 pin 40)"
 )
@@ -673,7 +774,7 @@ add_via(145.2, 130.5, "ADC_ALERT", size=0.45, drill=0.25)
 add_ortho_track([(145.2, 130.5), (145.2, 129.2), (141.4, 129.2)], "ADC_ALERT", width=0.15, layer=pcbnew.B_Cu)
 add_via(141.4, 129.2, "ADC_ALERT", size=0.45, drill=0.25)
 # F.Cu up the gap between C17/fence vias and C14 vias, then left above the TP4 row into pin 29
-add_ortho_track([(141.4, 129.2), (141.4, 128.3), (140.45, 128.3), (140.45, 113.45), (130.69, 113.45)],
+add_ortho_track([(141.4, 129.2), (141.4, 128.3), (140.45, 128.3), (140.45, pad_xy(u1, "29")[1]), pad_xy(u1, "29")],
                 "ADC_ALERT", width=0.15, layer=pcbnew.F_Cu)
 
 # 6. GROUND VIA FENCING (perimeter + analog/digital isolation)
@@ -689,7 +790,9 @@ for vy in [88.0 + i * 3.0 for i in range(15)]:
 for vx in [X0 + 10.0 + i * 4.0 for i in range(24)]:
     if vx > X1 - 9.0:
         continue
-    add_via(vx, Y0 + 1.8, "GND", size=0.55, drill=0.30)
+    # Top-edge fence vias under the shifted Pico 2 USB end would land on its pads -> skip them
+    if not (PICO_X - 11.5 <= vx <= PICO_X + 11.5):
+        add_via(vx, Y0 + 1.8, "GND", size=0.55, drill=0.30)
     add_via(vx, Y1 - 1.8, "GND", size=0.55, drill=0.30)
 
 for vy in [Y0 + 10.0 + i * 4.0 for i in range(11)]:
@@ -730,9 +833,14 @@ pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 
 # 8. BLACKOUT SILKSCREEN (upright, readable, selective refs, pinout labels)
 # 8a. Section callouts and bottom title (shared baselines, balanced spacing)
-silk_text("8x8 HALL CAMERA  ·  PICO 2 (RP2350)  ·  REV 1.4", CX_ARR, Y1 - 4.2, size=1.0, thick=0.17, bold=True)
-silk_text("64x DRV5053OA  ·  5.0 mm PITCH", CX_ARR, Y0 + 4.0, size=0.85, thick=0.15)
-silk_text("4x CD74HC4067", MUX_X, Y0 + 4.0, size=0.85, thick=0.15)
+# Title banner (knockout) moved to the left of the bottom band to free room for the QR code
+silk_text("8x8 HALL CAMERA", 175.3, 130.75, size=1.0, thick=0.17, bold=True, knockout=True)
+silk_text("PICO 2 (RP2350)  ·  REV 1.4", 175.3, 133.15, size=1.0, thick=0.17, bold=True, knockout=True)
+silk_text("64x DRV5053OA  ·  5.0 mm PITCH", CX_ARR, Y0 + 4.0, size=0.85, thick=0.15, knockout=True)
+silk_text("4x CD74HC4067", MUX_X, Y0 + 4.0, size=0.85, thick=0.15, knockout=True)
+# Repository QR code (bottom-right, front silkscreen): 29 x 29 modules x 0.32 mm + 2-module quiet zone = 10.56 mm
+_qr_rects, _qr_side = silk_qr(194.2, 132.0, module=0.32, quiet=2)
+print(f"QR code: {_qr_side:.2f} mm square, {_qr_rects} silkscreen rectangles, url {QR_URL}")
 silk_text("ADS1115", ADC_X + 10.5, Y0 + 51.0, size=0.8, thick=0.14)
 
 # 8b. Pico 2 right-edge pinout labels: left-aligned column, each centred on its pad
@@ -742,8 +850,12 @@ for pin_no, lbl in [("40", "VBUS"), ("36", "3V3"), ("38", "GND"), ("29", "GP22")
     px, py = pad_xy(u1, pin_no)
     silk_text(lbl, PIN_LBL_X, py, size=0.80, thick=0.14, hjust=pcbnew.GR_TEXT_H_ALIGN_LEFT)
 
+u1.Reference().SetPosition(pt(PICO_X, pad_xy(u1, "20")[1] + 3.6))
+u1.Reference().SetTextAngleDegrees(0)
+
 # 8c. USB-end orientation marker above the Pico 2 USB connector (top edge of the module)
-silk_dot(PICO_X, Y0 + 3.75, dia=0.5)
+# USB-end orientation dot moved beside the USB receptacle (left), level with its body
+silk_dot(PICO_X - 6.0, Y0 + 1.8, dia=0.5)
 
 # 8d. Test-point column: header + centred labels
 silk_text("TP", X0 + 39.0, Y0 + 12.3, size=0.80, thick=0.15, bold=True)

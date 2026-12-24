@@ -5,6 +5,15 @@
 </p>
 
 <p align="center">
+  <img src="docs/figures/fig00d_expected_interpolated_field.png" alt="Expected interpolated Bz maps: NdFeB disc magnet and 10 A PCB trace" width="100%">
+</p>
+
+**Expected interpolated field (simulated).** Each panel is what the camera is expected to output: the 64 readings of the 8×8 `DRV5053OA` array (5.0 mm pitch, 35 × 35 mm active area) are simulated with the Biot–Savart forward model and the sensor/ADC readout, corrected by two-point per-pixel calibration, and interpolated onto a 0.25 mm grid with a 2-D cubic spline. Open circles mark the 64 sensor positions; dashed lines mark the source outline projected onto the sensor plane.
+
+- **A — Permanent magnet:** NdFeB N42 disc, **Ø6.35 × 3.175 mm** (Br = 1.32 T), axially magnetised, held **8 mm** above the Hall elements (stand-off measured from the magnet face). Peak field ≈ 21 mT, well inside the ±73 mT typical linear range.
+- **B — PCB trace:** single straight trace, **2.0 mm wide × 60 mm long**, carrying **10 A**, **2 mm** above the Hall elements (stand-off measured from the trace surface; 16 conversions averaged per pixel). The field reverses sign across the trace, giving the red/blue pair of lobes.
+
+<p align="center">
   <strong>64× DRV5053OA Hall sensors (5 mm pitch) · Raspberry Pi Pico 2 (RP2350) · 4× CD74HC4067PWR · 16-bit ADS1115 · 4-layer Rev 1.4</strong>
 </p>
 
@@ -19,7 +28,7 @@ An open-hardware 8×8 magnetic field imaging board (35 × 35 mm active area) pai
 | **Sensor array** | 64× TI `DRV5053OA` (`SOT-23`), 5.0 mm pitch (35 × 35 mm active area), −11 mV/mT, 1.0 V zero-field output |
 | **Readout** | 4× `CD74HC4067PWR` 16:1 analog multiplexers (`U65`–`U68`) into 1× `ADS1115` 16-bit ADC (`U69`, I²C `0x48`) |
 | **Power rails** | Split `In2.Cu` plane: `+5V_VBUS` (Pico 2 pin 40) feeds the 64× Hall sensors (`172.8 mA` typ / `230.4 mA` max); `+3V3` (Pico 2 pin 36) feeds only the muxes, ADC, and I²C pull-ups (`< 2 mA` worst-case vs 300 mA limit) |
-| **Stackup & routing** | `F.Cu` (all 64 Hall outputs, 0 vias, 0 crossings), `In1.Cu` (solid uninterrupted `GND` plane), `In2.Cu` (split `+3V3` / `+5V_VBUS`), `B.Cu` (orthogonal mux/I²C spines + stitched `GND` pour). 647 orthogonal track segments, 0 diagonal tracks |
+| **Stackup & routing** | `F.Cu` (all 64 Hall outputs, 0 vias, 0 crossings), `In1.Cu` (solid uninterrupted `GND` plane), `In2.Cu` (split `+3V3` / `+5V_VBUS`), `B.Cu` (orthogonal mux/I²C spines + stitched `GND` pour). 649 orthogonal track segments, 0 diagonal tracks |
 | **Verification** | KiCad 10.0.8 DRC (`--severity-all`): **0 errors, 0 warnings, 0 unconnected**; KiCad 10 ERC: **0 errors**; schematic parity: **0 issues** |
 
 ### Why split the power rails?
@@ -68,6 +77,7 @@ pip install -r requirements.txt
 
 PYTHONPATH=src python3 run_all.py      # run forward & inverse simulations -> sim/results/
 PYTHONPATH=src python3 figs.py         # regenerate analysis figures
+PYTHONPATH=src python3 hero_interp_field.py   # regenerate the interpolated-field figure above
 PYTHONPATH=src pytest -q tests         # run 17 unit & consistency tests
 ```
 
@@ -97,6 +107,7 @@ sim/
   src/hallimg/                         Biot–Savart, readout, calibration & inversion
   tests/                               17 pytest unit & consistency tests
   run_all.py, figs.py                  Simulation and figure drivers
+  hero_interp_field.py                 README interpolated-field figure (docs/figures/fig00d_…)
 ```
 
 ## License
