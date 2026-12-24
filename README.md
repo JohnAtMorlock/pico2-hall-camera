@@ -20,11 +20,10 @@ An open-hardware 8×8 magnetic field imaging board built around a drop-in Raspbe
 
 The Pico 2's onboard `RT6150B` 3.3 V regulator is rated for 300 mA max external load on `3V3(OUT)`. Running all 64 `DRV5053OA` sensors from `3V3(OUT)` would pull 173–230 mA and leave thin margin. Because each `DRV5053OA` has an internal voltage regulator accepting 2.5–38 V while keeping its analog output strictly within 0.2–1.8 V (1.0 V at 0 mT), powering the sensor array directly from USB `VBUS` (5 V) drops the `3V3(OUT)` load to `< 2 mA` (>150× margin) with no level shifting needed on the 3.3 V mux/ADC chain.
 
-## 4-layer stackup, back silkscreen, and schematic
+## 4-layer stackup and schematic
 
 ![4-Layer Copper Stackup](docs/figures/fig00b_pcb_4layers.png)
 
-![Rev 1.4 Back 3D Render](docs/figures/fig00_pcb_3d_back.png)
 
 ![Matching KiCad 10 Schematic](docs/figures/fig00c_schematic.png)
 
