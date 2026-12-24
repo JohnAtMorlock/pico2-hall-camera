@@ -1,0 +1,96 @@
+# Pico 2 8×8 Hall-Effect Magnetic Camera
+
+An open-hardware 8×8 magnetic field imaging board built around a drop-in Raspberry Pi Pico 2 (RP2350), 64 TI `DRV5053OA` analog Hall-effect sensors on a 5.0 mm grid (35 × 35 mm active area), four `CD74HC4067` 16:1 analog multiplexers, and a 16-bit `ADS1115` I²C ADC—paired with a Python forward-field simulator, two-point calibration pipeline, and regularized downward-continuation solver.
+
+![Rev 1.3 Top 3D Render](docs/figures/fig00_pcb_3d_render.png)
+
+## Hardware overview (Rev 1.3)
+
+| Item | Specification |
+|---|---|
+| **Board** | 108.0 × 60.0 mm, 4-layer FR-4 (1.6 mm), matte-black soldermask, white silkscreen, ENIG |
+| **Controller** | Drop-in Raspberry Pi Pico 2 (`SC1631`, RP2350) |
+| **Sensor array** | 64× TI `DRV5053OA` (`SOT-23`), 5.0 mm pitch (35 × 35 mm active area), −11 mV/mT, 1.0 V zero-field output |
+| **Readout** | 4× `CD74HC4067` 16:1 analog multiplexers (`U65`–`U68`) into 1× `ADS1115` 16-bit ADC (`U69`, I²C `0x48`) |
+| **Power rails** | Split `In2.Cu` plane: `+5V_VBUS` (Pico 2 pin 40) feeds the 64× Hall sensors (`172.8 mA` typ / `230.4 mA` max); `+3V3` (Pico 2 pin 36) feeds only the muxes, ADC, and I²C pull-ups (`< 2 mA` worst-case vs 300 mA limit) |
+| **Stackup & routing** | `F.Cu` (all 64 Hall outputs, 0 vias, 0 crossings), `In1.Cu` (solid uninterrupted `GND` plane), `In2.Cu` (split `+3V3` / `+5V_VBUS`), `B.Cu` (orthogonal mux/I²C spines + stitched `GND` pour). 596 orthogonal tracks, 0 diagonal tracks |
+| **Verification** | KiCad 10.0.8 DRC (`--severity-all`): **0 errors, 0 warnings, 0 unconnected**; KiCad 10 ERC: **0 errors** |
+
+### Why split the power rails?
+
+The Pico 2's onboard `RT6150B` 3.3 V regulator is rated for 300 mA max external load on `3V3(OUT)`. Running all 64 `DRV5053OA` sensors from `3V3(OUT)` would pull 173–230 mA and leave thin margin. Because each `DRV5053OA` has an internal voltage regulator accepting 2.5–38 V while keeping its analog output strictly within 0.2–1.8 V (1.0 V at 0 mT), powering the sensor array directly from USB `VBUS` (5 V) drops the `3V3(OUT)` load to `< 2 mA` (>150× margin) with no level shifting needed on the 3.3 V mux/ADC chain.
+
+## 4-layer stackup, back silkscreen, and schematic
+
+![4-Layer Copper Stackup](docs/figures/fig00b_pcb_4layers.png)
+
+![Rev 1.3 Back 3D Render](docs/figures/fig00_pcb_3d_back.png)
+
+![Matching KiCad 10 Schematic](docs/figures/fig00c_schematic.png)
+
+## Fabrication & assembly
+
+Ready-to-order manufacturing files are in [`fab/`](fab/):
+
+- [`fab/hall_array_8x8_rev1.3_gerbers.zip`](fab/hall_array_8x8_rev1.3_gerbers.zip) — 11 Gerber layers + Excellon drill files + drill map (4-layer JLCPCB standard rules, 0.15 mm min trace/space, 0.30/0.60 mm vias).
+- [`fab/hall_array_8x8_rev1.3_bom.csv`](fab/hall_array_8x8_rev1.3_bom.csv) — 7 BOM groups, 85 parts.
+- [`fab/hall_array_8x8_rev1.3_cpl.csv`](fab/hall_array_8x8_rev1.3_cpl.csv) — Top-side SMD component placement list.
+- [`fab/hall_array_8x8_ibom.html`](fab/hall_array_8x8_ibom.html) — Interactive HTML BoM (generated with KiCad PCM `InteractiveHtmlBom`) for hand-solder or bench inspection.
+
+Full engineering documentation—theory of operation, channel mapping, power budget, worst-case V/I/P/T derating tables, and fabrication checks—is in [`docs/DESIGN_REPORT.pdf`](docs/DESIGN_REPORT.pdf) and [`docs/DFM_REPORT.pdf`](docs/DFM_REPORT.pdf).
+
+### Regenerating the KiCad board and schematic from source
+
+Both the PCB and schematic are generated deterministically by Python scripts in [`hardware/scripts/`](hardware/scripts/) using KiCad 10's bundled Python (`pcbnew`):
+
+```bash
+cd hardware/scripts
+python3 make_hall_array_pcb.py
+python3 make_hall_array_sch.py
+```
+
+Set `KICAD_FOOTPRINT_DIR` and `KICAD_3DMODEL_DIR` if your KiCad 10 libraries live in a non-default path.
+
+## Simulation & field reconstruction
+
+The [`sim/`](sim/) package models Biot–Savart fields from magnets, planar coils, and PCB trace pairs, simulates per-pixel offset/gain errors and 16-bit ADC quantization, applies two-point calibration, and evaluates Rayleigh resolution limits and regularized downward continuation versus standoff distance.
+
+```bash
+cd sim
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+PYTHONPATH=src python3 run_all.py      # run forward & inverse simulations -> sim/results/
+PYTHONPATH=src python3 figs.py         # regenerate analysis figures
+PYTHONPATH=src pytest -q tests         # run 17 unit & consistency tests
+```
+
+![True, Measured, and Calibrated Magnetic Field Maps](docs/figures/fig02_true_measured_calibrated_maps.png)
+
+## Repository layout
+
+```text
+hardware/
+  hall_array_8x8.kicad_pcb             KiCad 10 4-layer board (Rev 1.3)
+  hall_array_8x8.kicad_sch             Matching KiCad 10 schematic (0 ERC errors)
+  hall_array_8x8.kicad_pro             KiCad 10 project & DRC rules
+  scripts/                             Deterministic PCB and schematic generators
+fab/
+  hall_array_8x8_rev1.3_gerbers.zip    Gerbers + Excellon drills + drill map
+  hall_array_8x8_rev1.3_bom.csv        Bill of Materials (85 parts, 7 groups)
+  hall_array_8x8_rev1.3_cpl.csv        Pick-and-place CPL (top side)
+  hall_array_8x8_ibom.html             Interactive HTML BoM
+docs/
+  DESIGN_REPORT.pdf / .md              Design report with V/I/P/T derating tables
+  DFM_REPORT.pdf / .md                 Design-for-manufacturability checklist
+  figures/                             3D renders, 4-layer plot, schematic, sim plots
+sim/
+  src/hallimg/                         Biot–Savart, readout, calibration & inversion
+  tests/                               17 pytest unit & consistency tests
+  run_all.py, figs.py                  Simulation and figure drivers
+```
+
+## License
+
+MIT — see [`LICENSE`](LICENSE).

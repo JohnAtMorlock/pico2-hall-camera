@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+sim/results/
+sim/figures/
+*-backups/
+*.kicad_prl
+*.lck
+fp-info-cache
+*.log

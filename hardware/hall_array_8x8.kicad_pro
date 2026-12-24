@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "filename": "hall_array_8x8.kicad_pro",
+    "version": 3
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "name": "Default",
+        "clearance": 0.127,
+        "track_width": 0.15,
+        "via_diameter": 0.5,
+        "via_drill": 0.25
+      }
+    ]
+  },
+  "board": {
+    "design_settings": {
+      "defaults": {
+        "board_outline_line_width": 0.1,
+        "copper_line_width": 0.15,
+        "silk_line_width": 0.15
+      },
+      "rules": {
+        "min_clearance": 0.127,
+        "min_copper_edge_clearance": 0.3,
+        "min_hole_clearance": 0.18,
+        "min_silk_clearance": 0.05,
+        "min_track_width": 0.127,
+        "min_via_annular_width": 0.1,
+        "min_via_diameter": 0.45,
+        "min_through_hole_diameter": 0.25
+      }
+    }
+  }
+}
