@@ -1,8 +1,14 @@
-# Pico 2 8×8 Hall-Effect Magnetic Camera
+<h1 align="center">Pico 2 8×8 Hall-Effect Magnetic Camera</h1>
 
-An open-hardware 8×8 magnetic field imaging board built around a drop-in Raspberry Pi Pico 2 (RP2350), 64 TI `DRV5053OA` analog Hall-effect sensors on a 5.0 mm grid (35 × 35 mm active area), four `CD74HC4067` 16:1 analog multiplexers, and a 16-bit `ADS1115` I²C ADC—paired with a Python forward-field simulator, two-point calibration pipeline, and regularized downward-continuation solver.
+<p align="center">
+  <img src="docs/figures/fig00_pcb_3d_render.png" alt="Pico 2 8x8 Hall-Effect Magnetic Camera Rev 1.4" width="100%">
+</p>
 
-![Rev 1.4 Top 3D Render](docs/figures/fig00_pcb_3d_render.png)
+<p align="center">
+  <strong>64× DRV5053OA Hall sensors (5 mm pitch) · Raspberry Pi Pico 2 (RP2350) · 4× CD74HC4067PWR · 16-bit ADS1115 · 4-layer Rev 1.4</strong>
+</p>
+
+An open-hardware 8×8 magnetic field imaging board (35 × 35 mm active area) paired with a Python Biot–Savart forward simulator, two-point per-pixel calibration pipeline, and regularized downward-continuation solver.
 
 ## Hardware overview (Rev 1.4)
 
