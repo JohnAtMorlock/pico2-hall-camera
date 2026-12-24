@@ -109,7 +109,6 @@ No power MOSFETs or wound magnetics are present on this carrier board. The 64 se
 
 ![4-layer copper stackup composite of Rev 1.4](figures/fig00b_pcb_4layers.png)
 
-![KiCad 10 3D render of the Rev 1.4 board, bottom side](figures/fig00_pcb_3d_back.png)
 
 - **Reference plane integrity (Bogatin SI):** `In1.Cu` is one solid, uninterrupted `GND` plane directly adjacent to `F.Cu`, providing a continuous low-inductance return path under all 64 analog Hall traces and digital I²C/mux lines. `In2.Cu` carries the split power plane (`+3V3` from `x = 136.5` to `156.3 mm`; `+5V_VBUS` from `x = 157.5 mm` to right edge; `1.2 mm` isolation gap). `B.Cu` carries orthogonal control/ADC routing inside a stitched `GND` pour.
 - **Via fencing & geometry:** 327 through-hole vias including perimeter and analog/digital isolation ground fences; **647 orthogonal track segments (0 diagonal)**; 90° rotations only; 104 footprints (95 BOM parts + 4× M3 + 5× test points); 8 selective visible refs (`U1`, `U65`–`U69`, `C16`, `C17`).
