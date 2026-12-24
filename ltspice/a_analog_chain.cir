@@ -1,0 +1,33 @@
+* (a) DRV5053OA -> CD74HC4067 -> ADS1115 analog readout chain, worst-case corners
+* DRV5053OA R_out is NOT specified by TI (SLIS153: 300 uA source / 2.3 mA sink, load > 10 kOhm);
+*   R_out = 50 Ohm nominal / 100 Ohm worst case is an ASSUMPTION.
+* CD74HC4067 R_on is specified only at VCC = 4.5 V / 6 V (70 Ohm typ / 160 Ohm max @ 4.5 V, 25 C);
+*   R_on = 150 Ohm nominal / 300 Ohm worst case at 3.3 V is an ESTIMATE.
+* Mux capacitance: 5 pF per switch input (selected channel), 50 pF common output (CI/O).
+* ADS1115 input impedance at PGA +/-2.048 V: 4.9 MOhm differential, 6 MOhm common-mode (per input).
+* Selected channel steps 0.2 V -> 1.8 V (DRV5053OA output span); adjacent channel held at 0.2 V.
+.param ROUT=50 RON=150 CIN=5p CCOM=50p COFF=1p ROFF=1G VHI=1.8 VLO=0.2 TSW=2u
+VSEL sel_i 0 PULSE({VLO} {VHI} {TSW} 1n 1n 1 2)
+RS sel_i sel {ROUT}
+VADJ adj_i 0 {VLO}
+RA adj_i adj {ROUT}
+* selected switch
+CSIN sel 0 {CIN}
+SW1 sel ser sc 0 SWMOD
+RSW ser com {RON}
+VSW sc 0 PULSE(0 3.3 {TSW} 1n 1n 1 2)
+.model SWMOD SW(RON=1m ROFF=1G VT=1.65 VH=0.1)
+* adjacent (off) switch: off resistance + off feedthrough capacitance
+CAIN adj 0 {CIN}
+RO adj ser {ROFF}
+CO adj ser {COFF}
+CCOM com 0 {CCOM}
+* ADS1115 single-ended input AINx vs GND: 6 MOhm CM to GND, 4.9 MOhm differential to the other input (GND)
+RCM com 0 6MEG
+RDIF com 0 4.9MEG
+.tran 1n 60u
+.control
+run
+wrdata out.dat v(com) v(sel)
+.endc
+.end

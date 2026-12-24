@@ -1,0 +1,156 @@
+{
+  "simulator": "ngspice-44.2 : Circuit level simulation program",
+  "assumptions": {
+    "DRV5053OA_R_out_ohm": "50 nominal / 100 worst case (assumed; not specified in TI SLIS153)",
+    "CD74HC4067_R_on_ohm_at_3V3": "150 nominal / 300 worst case (estimate; datasheet specifies R_on only at 4.5 V and 6 V)",
+    "mux_capacitance": "5 pF per selected input, 50 pF common output",
+    "adjacent_off_switch": "1 GOhm off resistance, 1 pF off feedthrough (assumed)",
+    "ADS1115_input": "4.9 MOhm differential || 6 MOhm common-mode = 2.697 MOhm single-ended load at PGA +/-2.048 V",
+    "usb_source": "5 V behind 0.25 Ohm + 1 uH cable/connector impedance (assumed); host ramp 20 us"
+  },
+  "a_analog_chain": {
+    "a_rout50_ron150": {
+      "R_out_ohm": 50,
+      "R_on_ohm": 150,
+      "final_V": 1.79986646,
+      "ideal_gain": 0.9999258558379005,
+      "dc_gain_error_ppm": 74.18888888888198,
+      "dc_gain_error_LSB_4V096": 2.136639999999801,
+      "settling_to_1LSB_ns": 105.05276000000022,
+      "settling_to_0.1pct_ns": 71.0527600000002
+    },
+    "a_rout50_ron300": {
+      "R_out_ohm": 50,
+      "R_on_ohm": 300,
+      "final_V": 1.79976638,
+      "ideal_gain": 0.9998702549312054,
+      "dc_gain_error_ppm": 129.78888888881545,
+      "dc_gain_error_LSB_4V096": 3.737919999998951,
+      "settling_to_1LSB_ns": 181.02104999999997,
+      "settling_to_0.1pct_ns": 122.02105000000019
+    },
+    "a_rout100_ron150": {
+      "R_out_ohm": 100,
+      "R_on_ohm": 150,
+      "final_V": 1.79983302,
+      "ideal_gain": 0.9999073215152677,
+      "dc_gain_error_ppm": 92.76666666679922,
+      "dc_gain_error_LSB_4V096": 2.6716800000023966,
+      "settling_to_1LSB_ns": 132.43954999999988,
+      "settling_to_0.1pct_ns": 89.43955000000005
+    },
+    "a_rout100_ron300": {
+      "R_out_ohm": 100,
+      "R_on_ohm": 300,
+      "final_V": 1.79973294,
+      "ideal_gain": 0.9998517226696993,
+      "dc_gain_error_ppm": 148.3666666667327,
+      "dc_gain_error_LSB_4V096": 4.272960000001547,
+      "settling_to_1LSB_ns": 208.53244999999998,
+      "settling_to_0.1pct_ns": 140.53244999999995
+    }
+  },
+  "a_adjacent_channel_crosstalk": {
+    "x_rout50_ron150_coff1p": {
+      "R_out_ohm": 50,
+      "R_on_ohm": 150,
+      "C_off_pF": 1.0,
+      "peak_disturbance_uV": 6999.335000000051,
+      "peak_disturbance_LSB_4V096": 111.98936000000081,
+      "residual_after_58us_uV": 0.07999999995789153
+    },
+    "x_rout100_ron300_coff1p": {
+      "R_out_ohm": 100,
+      "R_on_ohm": 300,
+      "C_off_pF": 1.0,
+      "peak_disturbance_uV": 7023.977999999986,
+      "peak_disturbance_LSB_4V096": 112.38364799999978,
+      "residual_after_58us_uV": 0.16000000002680537
+    },
+    "x_rout100_ron300_coff5p": {
+      "R_out_ohm": 100,
+      "R_on_ohm": 300,
+      "C_off_pF": 5.0,
+      "peak_disturbance_uV": 32619.02799999994,
+      "peak_disturbance_LSB_4V096": 521.904447999999,
+      "residual_after_58us_uV": 0.16000000002680537
+    }
+  },
+  "b_i2c_rise_time": {
+    "b_cbus10p": {
+      "C_bus_pF": 10.0,
+      "rise_30_70_ns": 39.82319900319459,
+      "rc_theory_ns": 39.823100000000004,
+      "spec_100kHz_max_ns": 1000,
+      "spec_400kHz_max_ns": 300,
+      "pass_100kHz": true,
+      "pass_400kHz": true,
+      "margin_400kHz_ns": 260.1768009968054
+    },
+    "b_cbus50p": {
+      "C_bus_pF": 50.0,
+      "rise_30_70_ns": 199.11613557117096,
+      "rc_theory_ns": 199.11550000000003,
+      "spec_100kHz_max_ns": 1000,
+      "spec_400kHz_max_ns": 300,
+      "pass_100kHz": true,
+      "pass_400kHz": true,
+      "margin_400kHz_ns": 100.88386442882904
+    }
+  },
+  "c_vbus_startup": {
+    "c_bulk4.7u_load172.8mA": {
+      "C_bulk_uF": 4.7,
+      "local_5V_capacitance_uF": 6.800000000000001,
+      "sensor_load_mA": 172.8,
+      "peak_inrush_current_mA": 2254.49463,
+      "t_peak_inrush_us": 8.745408099999997,
+      "peak_vbus_V": 5.30265333,
+      "steady_vbus_V": 4.9568,
+      "steady_drop_from_5V_mV": 43.19999999999968,
+      "charge_drawn_10_to_300us_uC": 76.03359378361161,
+      "load_step_plus20pct_min_vbus_V": 4.94146011,
+      "load_step_droop_mV": 15.339889999999912
+    },
+    "c_bulk4.7u_load230.4mA": {
+      "C_bulk_uF": 4.7,
+      "local_5V_capacitance_uF": 6.800000000000001,
+      "sensor_load_mA": 230.4,
+      "peak_inrush_current_mA": 2254.49463,
+      "t_peak_inrush_us": 8.745408099999997,
+      "peak_vbus_V": 5.30080648,
+      "steady_vbus_V": 4.9424,
+      "steady_drop_from_5V_mV": 57.59999999999987,
+      "charge_drawn_10_to_300us_uC": 90.04479240328459,
+      "load_step_plus20pct_min_vbus_V": 4.92194682,
+      "load_step_droop_mV": 20.453180000000515
+    },
+    "c_bulk0u_load172.8mA": {
+      "C_bulk_uF": 0.0,
+      "local_5V_capacitance_uF": 2.1,
+      "sensor_load_mA": 172.8,
+      "peak_inrush_current_mA": 798.9612350000001,
+      "t_peak_inrush_us": 4.6570525,
+      "peak_vbus_V": 5.23530255,
+      "steady_vbus_V": 4.9568,
+      "steady_drop_from_5V_mV": 43.19999999999968,
+      "charge_drawn_10_to_300us_uC": 52.7366350423206,
+      "load_step_plus20pct_min_vbus_V": 4.93163321,
+      "load_step_droop_mV": 25.166790000000105
+    },
+    "c_bulk0u_load230.4mA": {
+      "C_bulk_uF": 0.0,
+      "local_5V_capacitance_uF": 2.1,
+      "sensor_load_mA": 230.4,
+      "peak_inrush_current_mA": 798.9612350000001,
+      "t_peak_inrush_us": 4.6570525,
+      "peak_vbus_V": 5.2337807,
+      "steady_vbus_V": 4.9424,
+      "steady_drop_from_5V_mV": 57.59999999999987,
+      "charge_drawn_10_to_300us_uC": 66.8155136618217,
+      "load_step_plus20pct_min_vbus_V": 4.90884428,
+      "load_step_droop_mV": 33.555719999999845
+    },
+    "usb_limit_note": "USB 2.0 inrush limit: capacitive load <= 10 uF; local +5V_VBUS capacitance is 4.7 + 2.1 = 6.8 uF"
+  }
+}

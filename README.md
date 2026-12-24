@@ -2,19 +2,19 @@
 
 An open-hardware 8×8 magnetic field imaging board built around a drop-in Raspberry Pi Pico 2 (RP2350), 64 TI `DRV5053OA` analog Hall-effect sensors on a 5.0 mm grid (35 × 35 mm active area), four `CD74HC4067` 16:1 analog multiplexers, and a 16-bit `ADS1115` I²C ADC—paired with a Python forward-field simulator, two-point calibration pipeline, and regularized downward-continuation solver.
 
-![Rev 1.3 Top 3D Render](docs/figures/fig00_pcb_3d_render.png)
+![Rev 1.4 Top 3D Render](docs/figures/fig00_pcb_3d_render.png)
 
-## Hardware overview (Rev 1.3)
+## Hardware overview (Rev 1.4)
 
 | Item | Specification |
 |---|---|
 | **Board** | 108.0 × 60.0 mm, 4-layer FR-4 (1.6 mm), matte-black soldermask, white silkscreen, ENIG |
 | **Controller** | Drop-in Raspberry Pi Pico 2 (`SC1631`, RP2350) |
 | **Sensor array** | 64× TI `DRV5053OA` (`SOT-23`), 5.0 mm pitch (35 × 35 mm active area), −11 mV/mT, 1.0 V zero-field output |
-| **Readout** | 4× `CD74HC4067` 16:1 analog multiplexers (`U65`–`U68`) into 1× `ADS1115` 16-bit ADC (`U69`, I²C `0x48`) |
+| **Readout** | 4× `CD74HC4067PWR` 16:1 analog multiplexers (`U65`–`U68`) into 1× `ADS1115` 16-bit ADC (`U69`, I²C `0x48`) |
 | **Power rails** | Split `In2.Cu` plane: `+5V_VBUS` (Pico 2 pin 40) feeds the 64× Hall sensors (`172.8 mA` typ / `230.4 mA` max); `+3V3` (Pico 2 pin 36) feeds only the muxes, ADC, and I²C pull-ups (`< 2 mA` worst-case vs 300 mA limit) |
-| **Stackup & routing** | `F.Cu` (all 64 Hall outputs, 0 vias, 0 crossings), `In1.Cu` (solid uninterrupted `GND` plane), `In2.Cu` (split `+3V3` / `+5V_VBUS`), `B.Cu` (orthogonal mux/I²C spines + stitched `GND` pour). 596 orthogonal tracks, 0 diagonal tracks |
-| **Verification** | KiCad 10.0.8 DRC (`--severity-all`): **0 errors, 0 warnings, 0 unconnected**; KiCad 10 ERC: **0 errors** |
+| **Stackup & routing** | `F.Cu` (all 64 Hall outputs, 0 vias, 0 crossings), `In1.Cu` (solid uninterrupted `GND` plane), `In2.Cu` (split `+3V3` / `+5V_VBUS`), `B.Cu` (orthogonal mux/I²C spines + stitched `GND` pour). 647 orthogonal track segments, 0 diagonal tracks |
+| **Verification** | KiCad 10.0.8 DRC (`--severity-all`): **0 errors, 0 warnings, 0 unconnected**; KiCad 10 ERC: **0 errors**; schematic parity: **0 issues** |
 
 ### Why split the power rails?
 
@@ -24,7 +24,7 @@ The Pico 2's onboard `RT6150B` 3.3 V regulator is rated for 300 mA max external 
 
 ![4-Layer Copper Stackup](docs/figures/fig00b_pcb_4layers.png)
 
-![Rev 1.3 Back 3D Render](docs/figures/fig00_pcb_3d_back.png)
+![Rev 1.4 Back 3D Render](docs/figures/fig00_pcb_3d_back.png)
 
 ![Matching KiCad 10 Schematic](docs/figures/fig00c_schematic.png)
 
@@ -32,9 +32,9 @@ The Pico 2's onboard `RT6150B` 3.3 V regulator is rated for 300 mA max external 
 
 Ready-to-order manufacturing files are in [`fab/`](fab/):
 
-- [`fab/hall_array_8x8_rev1.3_gerbers.zip`](fab/hall_array_8x8_rev1.3_gerbers.zip) — 11 Gerber layers + Excellon drill files + drill map (4-layer JLCPCB standard rules, 0.15 mm min trace/space, 0.30/0.60 mm vias).
-- [`fab/hall_array_8x8_rev1.3_bom.csv`](fab/hall_array_8x8_rev1.3_bom.csv) — 7 BOM groups, 85 parts.
-- [`fab/hall_array_8x8_rev1.3_cpl.csv`](fab/hall_array_8x8_rev1.3_cpl.csv) — Top-side SMD component placement list.
+- [`fab/hall_array_8x8_rev1.4_gerbers.zip`](fab/hall_array_8x8_rev1.4_gerbers.zip) — 11 Gerber layers + separate `hall_array_8x8-PTH.drl` and `hall_array_8x8-NPTH.drl` Excellon drills + drill maps (4-layer JLCPCB standard rules, 0.15 mm min trace/space, 0.30/0.60 mm vias).
+- [`fab/hall_array_8x8_rev1.4_bom.csv`](fab/hall_array_8x8_rev1.4_bom.csv) — JLCPCB BOM with `LCSC Part #` column; `U1` Pico 2 marked DNP / manual post-reflow.
+- [`fab/hall_array_8x8_rev1.4_cpl.csv`](fab/hall_array_8x8_rev1.4_cpl.csv) — JLCPCB pick-and-place CPL (94 top-side placements, `U1` excluded).
 - [`fab/hall_array_8x8_ibom.html`](fab/hall_array_8x8_ibom.html) — Interactive HTML BoM (generated with KiCad PCM `InteractiveHtmlBom`) for hand-solder or bench inspection.
 
 Full engineering documentation—theory of operation, channel mapping, power budget, worst-case V/I/P/T derating tables, and fabrication checks—is in [`docs/DESIGN_REPORT.pdf`](docs/DESIGN_REPORT.pdf) and [`docs/DFM_REPORT.pdf`](docs/DFM_REPORT.pdf).
@@ -72,19 +72,22 @@ PYTHONPATH=src pytest -q tests         # run 17 unit & consistency tests
 
 ```text
 hardware/
-  hall_array_8x8.kicad_pcb             KiCad 10 4-layer board (Rev 1.3)
+  hall_array_8x8.kicad_pcb             KiCad 10 4-layer board (Rev 1.4)
+  fp-lib-table                         Footprint library table (portable ${KICAD10_FOOTPRINT_DIR})
   hall_array_8x8.kicad_sch             Matching KiCad 10 schematic (0 ERC errors)
   hall_array_8x8.kicad_pro             KiCad 10 project & DRC rules
   scripts/                             Deterministic PCB and schematic generators
 fab/
-  hall_array_8x8_rev1.3_gerbers.zip    Gerbers + Excellon drills + drill map
-  hall_array_8x8_rev1.3_bom.csv        Bill of Materials (85 parts, 7 groups)
-  hall_array_8x8_rev1.3_cpl.csv        Pick-and-place CPL (top side)
+  hall_array_8x8_rev1.4_gerbers.zip    Gerbers + separate PTH/NPTH drills
+  hall_array_8x8_rev1.4_bom.csv        JLCPCB Bill of Materials (U1 DNP)
+  hall_array_8x8_rev1.4_cpl.csv        Pick-and-place CPL (top side)
   hall_array_8x8_ibom.html             Interactive HTML BoM
 docs/
   DESIGN_REPORT.pdf / .md              Design report with V/I/P/T derating tables
   DFM_REPORT.pdf / .md                 Design-for-manufacturability checklist
   figures/                             3D renders, 4-layer plot, schematic, sim plots
+ltspice/
+  *.cir, run_corners.py                ngspice-44.2 worst-case corner suite (sim_metrics.json)
 sim/
   src/hallimg/                         Biot–Savart, readout, calibration & inversion
   tests/                               17 pytest unit & consistency tests

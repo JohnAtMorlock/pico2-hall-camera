@@ -1,0 +1,25 @@
+* (c) +5V_VBUS startup inrush and load-step ripple into 64x DRV5053OA with C16 = 4.7 uF bulk.
+* Host 5 V behind USB cable + connector resistance (assumed 0.25 Ohm) and 1 uH cable inductance (assumed).
+* Local capacitance on +5V_VBUS: C16 4.7 uF + 21x 100 nF bypass (C11-C15, C101-C108, C201-C208) = 6.8 uF,
+*   ESR assumed 10 mOhm for the 0805 bulk, 30 mOhm for 0603/0402 bypass.
+* Sensors: 64 x 2.7 mA typ = 172.8 mA, 64 x 3.6 mA max = 230.4 mA.
+*   Sensor start-up modelled as current that turns on above 2.5 V and ramps over an assumed 50 us.
+.param CBULK=4.7u RSRC=0.25 LSRC=1u ILOAD=0.2304
+VUSB usb 0 PULSE(0 5 10u 20u 1n 10m 20m)
+RS usb l {RSRC}
+LS l vbus {LSRC}
+CB vbus cb1 {CBULK}
+RB cb1 0 10m
+CBP vbus cb2 2.1u
+RBP cb2 0 30m
+* sensor array load: turns on when vbus crosses 2.5 V, with 50 us soft start (assumed)
+BSENS vbus 0 I = {ILOAD} * (v(vbus) > 2.5 ? min(1, (v(vbus)-2.5)/0.5) : 0) * min(1, max(0, (time-30u)/50u))
+* load step: +20 % current pulse at 1 ms for 200 us (ripple check)
+BSTEP vbus 0 I = 0.2*{ILOAD} * (time > 1m && time < 1.2m ? 1 : 0)
+.save v(vbus) i(vusb)
+.tran 0.1u 1.5m
+.control
+run
+wrdata out.dat v(vbus) i(VUSB)
+.endc
+.end

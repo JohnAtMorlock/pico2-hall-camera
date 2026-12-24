@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a clean, ERC-verified KiCad 10 schematic for the 8x8 Hall Camera (Rev 1.3)."""
+"""Generate a clean, ERC-verified KiCad 10 schematic for the 8x8 Hall Camera (Rev 1.4)."""
 import os
 import uuid
 
@@ -223,6 +223,7 @@ def make_lib_symbols():
     pico_pins = [
         pin_s("power_out", 15.24, 15.24, 180, 2.54, "VBUS (5V)", "40"),
         pin_s("power_out", 15.24, 10.16, 180, 2.54, "3V3(OUT)", "36"),
+        pin_s("bidirectional", 15.24, 7.62, 180, 2.54, "GP22/ALERT", "29"),
         pin_s("bidirectional", 15.24, 2.54, 180, 2.54, "GP21/SCL", "27"),
         pin_s("bidirectional", 15.24, 0.00, 180, 2.54, "GP20/SDA", "26"),
         pin_s("bidirectional", 15.24, -5.08, 180, 2.54, "GP19/S3", "25"),
@@ -306,7 +307,8 @@ def add_sym(lib_id, ref, val, x, y, ang=0, fp="", mpn="", desc="", ref_pos=None,
         extra += f'    (property "MPN" "{mpn}" (at {x:.2f} {y:.2f} 0) (effects (font (size 1.27 1.27)) (hide yes)))\n'
     if desc:
         extra += f'    (property "Description" "{desc}" (at {x:.2f} {y:.2f} 0) (effects (font (size 1.27 1.27)) (hide yes)))\n'
-    in_bom = "no" if lib_id.startswith("power:") or lib_id == "Mechanical:MountingHole" else "yes"
+    # Test points are bare copper pads (not placed parts) -> excluded from BOM, matching the PCB footprints
+    in_bom = "no" if lib_id.startswith("power:") or lib_id in ("Mechanical:MountingHole", "Connector:TestPoint") else "yes"
     on_brd = "no" if lib_id.startswith("power:") else "yes"
     items.append(
         f'  (symbol (lib_id "{lib_id}") (at {x:.2f} {y:.2f} {ang}) (unit 1)\n'
@@ -358,6 +360,9 @@ pwr("GND", UX, UY + 25.40)
 wire(UX, UY + 22.86, UX - 7.62, UY + 22.86)
 pwr_flag(UX - 7.62, UY + 22.86)
 
+wire(UX + 15.24, UY - 7.62, UX + 27.94, UY - 7.62)
+label("ADC_ALERT", UX + 27.94, UY - 7.62, 0, "left")
+
 for dy, netn in [
     (-2.54, "I2C_SCL"),
     (0.00, "I2C_SDA"),
@@ -393,7 +398,7 @@ for idx in range(4):
             ref_pos=(hx, hy - 2.54), val_pos=(hx, hy + 2.54))
 
 note(
-    "POWER ARCHITECTURE (REV 1.3 SPLIT RAIL):\n"
+    "POWER ARCHITECTURE (REV 1.4 SPLIT RAIL):\n"
     "- +5V_VBUS (Pico pin 40, USB 5V): feeds 64x DRV5053OA\n"
     "  (172.8 mA typ / 230.4 mA max @ 125 C).\n"
     "- +3V3 (Pico pin 36, 300 mA limit): feeds 4x CD74HC4067,\n"
@@ -402,6 +407,16 @@ note(
     "  for low supply ripple during ADC conversions.",
     60.96, 116.84, size=1.016
 )
+
+# Rev 1.4: 4.7 uF VBUS bulk capacitor near Pico 2 pin 40 (below the 10 uF USB inrush limit)
+C16X, C16Y = 96.52, 55.88
+add_sym("Device:C", "C16", "4.7uF 16V", C16X, C16Y,
+        fp="Capacitor_SMD:C_0805_2012Metric", mpn="", desc="4.7uF 16V X7R 0805 VBUS Bulk (near Pico 2 pin 40)",
+        ref_pos=(C16X + 3.81, C16Y - 1.27), val_pos=(C16X + 3.81, C16Y + 1.27))
+wire(C16X, C16Y - 3.81, C16X, C16Y - 6.35)
+pwr("+5V_VBUS", C16X, C16Y - 6.35)
+wire(C16X, C16Y + 3.81, C16X, C16Y + 6.35)
+pwr("GND", C16X, C16Y + 6.35)
 
 # BLOCK 2: 16-BIT ADC & I2C READOUT (ADS1115)
 dashed_box(20.32, 152.40, 121.92, 274.32, "16-BIT ADC & I2C READOUT (ADS1115)")
@@ -429,7 +444,8 @@ wire(AX + 12.70, AY - 5.08, AX + 22.86, AY - 5.08)
 label("I2C_SDA", AX + 22.86, AY - 5.08, 0, "left")
 wire(AX + 12.70, AY - 2.54, AX + 22.86, AY - 2.54)
 label("I2C_SCL", AX + 22.86, AY - 2.54, 0, "left")
-no_connect(AX + 12.70, AY + 2.54)
+wire(AX + 12.70, AY + 2.54, AX + 22.86, AY + 2.54)
+label("ADC_ALERT", AX + 22.86, AY + 2.54, 0, "left")
 
 C15X, C15Y = 35.56, 200.66
 add_sym("Device:C", "C15", "100nF 16V", C15X, C15Y,
@@ -439,6 +455,16 @@ wire(C15X, C15Y - 3.81, C15X, C15Y - 6.35)
 pwr("+3V3", C15X, C15Y - 6.35)
 wire(C15X, C15Y + 3.81, C15X, C15Y + 6.35)
 pwr("GND", C15X, C15Y + 6.35)
+
+# Rev 1.4: 10 uF +3V3 bulk capacitor near ADS1115 U69
+C17X, C17Y = 45.72, 200.66
+add_sym("Device:C", "C17", "10uF 10V", C17X, C17Y,
+        fp="Capacitor_SMD:C_0805_2012Metric", mpn="", desc="10uF 10V X7R 0805 +3V3 Bulk (near ADS1115 U69)",
+        ref_pos=(C17X + 3.81, C17Y - 1.27), val_pos=(C17X + 3.81, C17Y + 1.27))
+wire(C17X, C17Y - 3.81, C17X, C17Y - 6.35)
+pwr("+3V3", C17X, C17Y - 6.35)
+wire(C17X, C17Y + 3.81, C17X, C17Y + 6.35)
+pwr("GND", C17X, C17Y + 6.35)
 
 for ref, netn, rx in [("R5", "I2C_SDA", 96.52), ("R6", "I2C_SCL", 109.22)]:
     ry = 200.66
@@ -467,7 +493,7 @@ for i in range(4):
     my = 55.88 + i * 58.42
     add_sym(
         "Local:CD74HC4067", f"U{65+i}", "CD74HC4067", mx, my,
-        fp="Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm", mpn="CD74HC4067SM96",
+        fp="Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm", mpn="CD74HC4067PWR",
         desc="16:1 Analog Multiplexer TSSOP-24",
         ref_pos=(mx - 7.62, my - 24.13), val_pos=(mx + 7.62, my - 24.13)
     )
@@ -509,6 +535,14 @@ dashed_box(264.16, 20.32, 574.04, 274.32, "8x8 HALL SENSOR ARRAY (64x DRV5053OA,
 for r in range(8):
     ry = 45.72 + r * 27.94
     rcx = 279.40
+    lcx = 270.51
+    add_sym("Device:C", f"C{201+r}", "100nF 16V", lcx, ry,
+            fp="Capacitor_SMD:C_0402_1005Metric", mpn="", desc="100nF 16V X7R 0402 Col 0 Bypass",
+            ref_pos=(lcx + 3.81, ry - 1.27), val_pos=(lcx + 3.81, ry + 1.27))
+    wire(lcx, ry - 3.81, lcx, ry - 6.35)
+    pwr("+5V_VBUS", lcx, ry - 6.35)
+    wire(lcx, ry + 3.81, lcx, ry + 6.35)
+    pwr("GND", lcx, ry + 6.35)
     add_sym("Device:C", f"C{101+r}", "100nF 16V", rcx, ry,
             fp="Capacitor_SMD:C_0603_1608Metric", mpn="CL10B104KO8NNNC", desc="100nF 16V X7R 0603 Row Bypass",
             ref_pos=(rcx + 3.81, ry - 1.27), val_pos=(rcx + 3.81, ry + 1.27))
@@ -535,7 +569,7 @@ for r in range(8):
 
 note(
     "SENSOR ARRAY NOTES: 64x TI DRV5053OAQDBZR (SOT-23) on exact 5.0 x 5.0 mm grid (35 x 35 mm active area). "
-    "Internal LDO accepts 2.5-38 V; powered from +5V_VBUS with 100 nF X7R row bypass (C101-C108). "
+    "Internal LDO accepts 2.5-38 V; powered from +5V_VBUS with 100 nF X7R row bypass (C101-C108) plus 100 nF 0402 Col 0 bypass (C201-C208). "
     "Output swings 0.2-1.8 V (1.0 V @ 0 mT, -11 mV/mT), safely within 3.3 V mux/ADC rails.",
     269.24, 261.62, size=1.143
 )
@@ -544,13 +578,13 @@ sch = (
     '(kicad_sch\n'
     '  (version 20250114)\n'
     '  (generator "make_hall_array_sch.py")\n'
-    '  (generator_version "1.3")\n'
+    '  (generator_version "1.4")\n'
     f'  (uuid "{ROOT_UUID}")\n'
     '  (paper "A2")\n'
     '  (title_block\n'
-    '    (title "8x8 Hall-Effect Magnetic Camera (Pico 2 / RP2350 + DRV5053OA)")\n'
+    '    (title "8x8 Hall Camera (Pico 2 + DRV5053OA)")\n'
     '    (date "2026-12-23")\n'
-    '    (rev "1.3")\n'
+    '    (rev "1.4")\n'
     '    (company "Open Hardware (MIT)")\n'
     '    (comment 1 "4-Layer FR-4 (1.6 mm), Matte Black Soldermask, White Silkscreen, ENIG")\n'
     '    (comment 2 "Split Power: +5V_VBUS -> 64x DRV5053OA | +3V3 -> 4x CD74HC4067 + ADS1115")\n'

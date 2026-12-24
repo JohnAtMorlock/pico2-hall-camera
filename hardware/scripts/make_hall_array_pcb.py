@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build a 100% fabrication-ready 4-layer Raspberry Pi Pico 2 (RP2350) + 8x8 DRV5053OA
-Hall-sensor array PCB (Rev 1.3) in KiCad 10.
+Hall-sensor array PCB (Rev 1.4) in KiCad 10.
 
 Follows the project PCB design style and reporting guidelines:
   - Blackout aesthetic: matte-black soldermask, white silkscreen, ENIG gold pads
@@ -55,7 +55,7 @@ ds.m_SilkClearance = FromMM(0.05)
 
 tb = b.GetTitleBlock()
 tb.SetTitle("8x8 Hall-Effect Magnetic Camera (Raspberry Pi Pico 2 / RP2350 + DRV5053OA)")
-tb.SetRevision("1.3")
+tb.SetRevision("1.4")
 tb.SetDate("2026-12-23")
 tb.SetCompany("Open Hardware (MIT)")
 tb.SetComment(0, "4-Layer FR-4 (1.6 mm), Matte Black Soldermask, White Silkscreen, ENIG")
@@ -63,7 +63,7 @@ tb.SetComment(0, "4-Layer FR-4 (1.6 mm), Matte Black Soldermask, White Silkscree
 net_names = [
     "GND", "+3V3", "+5V_VBUS",
     "I2C_SDA", "I2C_SCL",
-    "MUX_S0", "MUX_S1", "MUX_S2", "MUX_S3",
+    "MUX_S0", "MUX_S1", "MUX_S2", "MUX_S3", "ADC_ALERT",
     "MUX_OUT0", "MUX_OUT1", "MUX_OUT2", "MUX_OUT3",
 ]
 for r in range(8):
@@ -226,6 +226,7 @@ pico_nets = {
     "25": "MUX_S3",   # GP19
     "26": "I2C_SDA",  # GP20
     "27": "I2C_SCL",  # GP21
+    "29": "ADC_ALERT",  # GP22 <- ADS1115 ALERT/RDY (Rev 1.4)
 }
 u1 = place(
     "Module", "RaspberryPi_Pico_SMD",
@@ -269,7 +270,7 @@ for i in range(4):
         f"U{65+i}", "CD74HC4067", MUX_X, my, rot=0,
         show_ref=True, ref_offset=(-8.4, -3.4),
         pad_nets=m_nets,
-        mpn="CD74HC4067SM96", desc="16:1 Analog Multiplexer TSSOP-24"
+        mpn="CD74HC4067PWR", desc="16:1 Analog Multiplexer TSSOP-24"
     )
     mux_fps.append(mfp)
     cfp = place(
@@ -286,7 +287,7 @@ u69 = place(
     "U69", "ADS1115", ADC_X, ADC_Y, rot=0,
     show_ref=True, ref_offset=(0.0, -3.2),
     pad_nets={
-        "1": "GND", "3": "GND", "8": "+3V3",
+        "1": "GND", "2": "ADC_ALERT", "3": "GND", "8": "+3V3",
         "4": "MUX_OUT3", "5": "MUX_OUT2", "6": "MUX_OUT1", "7": "MUX_OUT0",
         "9": "I2C_SDA", "10": "I2C_SCL",
     },
@@ -607,6 +608,74 @@ add_via(r5_p1[0] - 1.0, r5_p1[1], "+3V3", size=0.50, drill=0.25)
 add_ortho_track([r6_p1, (r6_p1[0] - 1.0, r6_p1[1])], "+3V3", width=0.20, layer=pcbnew.F_Cu)
 add_via(r6_p1[0] - 1.0, r6_p1[1], "+3V3", size=0.50, drill=0.25)
 
+# 5j. REV 1.4 BULK & COL-0 DECOUPLING
+# C16: 4.7 uF 16 V X7R 0805 bulk on +5V_VBUS, right of Pico 2 pin 40 (USB inrush < 10 uF)
+c16 = place(
+    "Capacitor_SMD", "C_0805_2012Metric", "C16", "4.7uF 16V",
+    135.2, 88.3, rot=270, show_ref=True, ref_offset=(2.0, 0.0),
+    pad_nets={"1": "+5V_VBUS", "2": "GND"},
+    mpn="", desc="4.7uF 16V X7R 0805 VBUS Bulk (near Pico 2 pin 40)"
+)
+c16.Reference().SetTextAngleDegrees(90)
+c16_p1 = pad_xy(c16, "1")  # +5V_VBUS (lower pad, rot 90)
+c16_p2 = pad_xy(c16, "2")  # GND (upper pad)
+print("C16 pads", c16_p1, c16_p2)
+# +5V pad (top) -> straight up on F.Cu into the VBUS trace at y = 85.87
+add_ortho_track([c16_p1, (c16_p1[0], 85.87)], "+5V_VBUS", width=0.40, layer=pcbnew.F_Cu)
+# GND pad (bottom) -> via to the right, into In1.Cu GND
+add_ortho_track([c16_p2, (c16_p2[0] + 1.3, c16_p2[1])], "GND", width=0.25, layer=pcbnew.F_Cu)
+add_via(c16_p2[0] + 1.3, c16_p2[1], "GND", size=0.50, drill=0.25)
+
+# C17: 10 uF 10 V X7R 0805 bulk on +3V3, left of C15 / ADS1115 U69, over the In2.Cu +3V3 plane
+c17 = place(
+    "Capacitor_SMD", "C_0805_2012Metric", "C17", "10uF 10V",
+    139.8, 131.0, rot=90, show_ref=True, ref_offset=(-1.9, 0.0),
+    pad_nets={"1": "+3V3", "2": "GND"},
+    mpn="", desc="10uF 10V X7R 0805 +3V3 Bulk (near ADS1115 U69)"
+)
+c17.Reference().SetTextAngleDegrees(90)
+c17_p1 = pad_xy(c17, "1")
+c17_p2 = pad_xy(c17, "2")
+print("C17 pads", c17_p1, c17_p2)
+add_ortho_track([c17_p1, (c17_p1[0] + 1.1, c17_p1[1])], "+3V3", width=0.25, layer=pcbnew.F_Cu)
+add_via(c17_p1[0] + 1.1, c17_p1[1], "+3V3", size=0.50, drill=0.25)
+add_ortho_track([c17_p2, (c17_p2[0] + 1.1, c17_p2[1])], "GND", width=0.25, layer=pcbnew.F_Cu)
+add_via(c17_p2[0] + 1.1, c17_p2[1], "GND", size=0.50, drill=0.25)
+
+# C201-C208: 100 nF 16 V X7R 0402 Col-0 bypass caps on the left edge of column 0 (one per row)
+col0_caps = []
+for r in range(8):
+    row_y = CY_ARR + (r - 3.5) * 5.0
+    cfp = place(
+        "Capacitor_SMD", "C_0402_1005Metric", f"C{201+r}", "100nF 16V",
+        158.2, row_y - 0.2, rot=90, show_ref=False,
+        pad_nets={"1": "+5V_VBUS", "2": "GND"},
+        mpn="", desc="100nF 16V X7R 0402 Col 0 Bypass"
+    )
+    col0_caps.append(cfp)
+    q1 = pad_xy(cfp, "1")  # +5V_VBUS
+    q2 = pad_xy(cfp, "2")  # GND
+    if r == 0:
+        print("C201 pads", q1, q2)
+    # vias placed beyond the pad ends (above the GND pad, below the +5V pad) within the pocket
+    # +5V pad (lower) -> right on F.Cu into the sensor's own +5V via (160.062, row_y - 0.05)
+    add_ortho_track([q1, (160.062, q1[1]), (160.062, row_y - 0.05)], "+5V_VBUS", width=0.20, layer=pcbnew.F_Cu)
+    # GND pad (upper) -> right, down the gap between cap and sensor pads, to a GND via below the cap
+    add_ortho_track([q2, (157.58, q2[1]), (157.58, row_y + 0.95), (158.35, row_y + 0.95)], "GND", width=0.15, layer=pcbnew.F_Cu)
+    add_via(158.35, row_y + 0.95, "GND", size=0.45, drill=0.25)
+
+# 5k. REV 1.4: ADS1115 pin 2 (ALERT/RDY) -> Pico 2 pin 29 (GP22)
+# F.Cu left from U69 pin 2, via to B.Cu, B.Cu left (clear of MUX_OUT2/3 at y = 131.5/132.1),
+# via between C17 and C15, F.Cu up, left above C17/fence, down at x = 133.3, left into pin 29.
+alert_p2 = pad_xy(u69, "2")
+add_ortho_track([alert_p2, (145.2, 130.5)], "ADC_ALERT", width=0.15, layer=pcbnew.F_Cu)
+add_via(145.2, 130.5, "ADC_ALERT", size=0.45, drill=0.25)
+add_ortho_track([(145.2, 130.5), (145.2, 129.2), (141.4, 129.2)], "ADC_ALERT", width=0.15, layer=pcbnew.B_Cu)
+add_via(141.4, 129.2, "ADC_ALERT", size=0.45, drill=0.25)
+# F.Cu up the gap between C17/fence vias and C14 vias, then left above the TP4 row into pin 29
+add_ortho_track([(141.4, 129.2), (141.4, 128.3), (140.45, 128.3), (140.45, 113.45), (130.69, 113.45)],
+                "ADC_ALERT", width=0.15, layer=pcbnew.F_Cu)
+
 # 6. GROUND VIA FENCING (perimeter + analog/digital isolation)
 FENCE_X = 137.4
 for vy in [88.0 + i * 3.0 for i in range(15)]:
@@ -661,14 +730,14 @@ pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 
 # 8. BLACKOUT SILKSCREEN (upright, readable, selective refs, pinout labels)
 # 8a. Section callouts and bottom title (shared baselines, balanced spacing)
-silk_text("8x8 HALL CAMERA  ·  PICO 2 (RP2350)  ·  REV 1.3", CX_ARR, Y1 - 4.2, size=1.0, thick=0.17, bold=True)
+silk_text("8x8 HALL CAMERA  ·  PICO 2 (RP2350)  ·  REV 1.4", CX_ARR, Y1 - 4.2, size=1.0, thick=0.17, bold=True)
 silk_text("64x DRV5053OA  ·  5.0 mm PITCH", CX_ARR, Y0 + 4.0, size=0.85, thick=0.15)
 silk_text("4x CD74HC4067", MUX_X, Y0 + 4.0, size=0.85, thick=0.15)
 silk_text("ADS1115", ADC_X + 10.5, Y0 + 51.0, size=0.8, thick=0.14)
 
 # 8b. Pico 2 right-edge pinout labels: left-aligned column, each centred on its pad
 PIN_LBL_X = 133.05
-for pin_no, lbl in [("40", "VBUS"), ("36", "3V3"), ("38", "GND"), ("27", "SCL"), ("26", "SDA"),
+for pin_no, lbl in [("40", "VBUS"), ("36", "3V3"), ("38", "GND"), ("29", "GP22"), ("27", "SCL"), ("26", "SDA"),
                     ("25", "S3"), ("24", "S2"), ("22", "S1"), ("21", "S0")]:
     px, py = pad_xy(u1, pin_no)
     silk_text(lbl, PIN_LBL_X, py, size=0.80, thick=0.14, hjust=pcbnew.GR_TEXT_H_ALIGN_LEFT)
@@ -694,7 +763,7 @@ for r in range(8):
     silk_text(f"R{r}", X1 - 4.75, CY_ARR + (r - 3.5) * 5.0, size=0.80, thick=0.14)
 
 # 8g. Corner brackets around the active 35 x 35 mm sensing area
-ax0, ax1 = CX_ARR - 17.5 - 2.6, CX_ARR + 17.5 + 2.1
+ax0, ax1 = CX_ARR - 17.5 - 3.4, CX_ARR + 17.5 + 2.1  # left brackets moved out 0.8 mm to clear Col-0 bypass caps
 ay0, ay1 = CY_ARR - 17.5 - 2.2, CY_ARR + 17.5 + 2.2
 for (px, py, sx, sy) in [(ax0, ay0, 1, 1), (ax1, ay0, -1, 1), (ax0, ay1, 1, -1), (ax1, ay1, -1, -1)]:
     silk_line((px, py), (px + sx * 2.5, py), width=0.2)
@@ -702,7 +771,7 @@ for (px, py, sx, sy) in [(ax0, ay0, 1, 1), (ax1, ay0, -1, 1), (ax0, ay1, 1, -1),
 
 # 8h. Back silkscreen: minimal technical spec block in the clear area below the array
 BACK = pcbnew.B_SilkS
-silk_text("8x8 HALL-EFFECT MAGNETIC CAMERA · REV 1.3", 178.5, 125.95, size=0.80, thick=0.14, layer=BACK, bold=True)
+silk_text("8x8 HALL-EFFECT MAGNETIC CAMERA · REV 1.4", 178.5, 125.95, size=0.80, thick=0.14, layer=BACK, bold=True)
 silk_text("64x DRV5053OA (5.0 mm PITCH, +5V VBUS) · 4x CD74HC4067 · ADS1115 (0x48)", 178.5, 127.45, size=0.80, thick=0.14, layer=BACK)
 silk_text("USB 5V VIA PICO 2 VBUS · 3V3 READOUT (<2 mA) · OPEN HARDWARE (MIT)", 178.5, 128.95, size=0.80, thick=0.14, layer=BACK)
 
@@ -742,6 +811,26 @@ stackup_lines = [
     '\t\t)',
 ]
 stackup_sexpr = "\n".join(stackup_lines)
+# Rev 1.4 schematic-parity cleanup: library-qualified footprint names, and root-sheet '/' prefix on local signal nets.
+# Power nets from power symbols (GND, +3V3, +5V_VBUS) are global and carry no '/' in the schematic netlist.
+import re
+_libmap = {"C_0402_1005Metric": "Capacitor_SMD", "C_0603_1608Metric": "Capacitor_SMD", "C_0805_2012Metric": "Capacitor_SMD",
+           "R_0603_1608Metric": "Resistor_SMD", "SOT-23": "Package_TO_SOT_SMD", "TSSOP-24_4.4x7.8mm_P0.65mm": "Package_SO",
+           "MSOP-10_3x3mm_P0.5mm": "Package_SO", "RaspberryPi_Pico_SMD": "Module", "TestPoint_Pad_D1.0mm": "TestPoint",
+           "MountingHole_3.2mm_M3": "MountingHole"}
+_power = {"GND", "+3V3", "+5V_VBUS"}
+def _fp_fix(m):
+    n = m.group(1)
+    return '(footprint "' + _libmap[n] + ':' + n + '"' if n in _libmap else m.group(0)
+pcb_txt = re.sub(r'\(footprint "([^:"]+)"', _fp_fix, pcb_txt)
+def _net_fix(m):
+    n = m.group(1)
+    return '(net "' + n + '")' if n in _power else '(net "/' + n + '")'
+pcb_txt = re.sub(r'\(net "([^"/][^"]*)"\)', _net_fix, pcb_txt)
+_fplibs = sorted(set(_libmap.values()))
+with open(os.path.join(HW, "fp-lib-table"), "w", encoding="utf-8") as _f:
+    _f.write("(fp_lib_table\n  (version 7)\n" + "".join(
+        '  (lib (name "%s")(type "KiCad")(uri "${KICAD10_FOOTPRINT_DIR}/%s.pretty")(options "")(descr ""))\n' % (l, l) for l in _fplibs) + ")\n")
 pcb_txt = pcb_txt.replace("$" + "{KICAD10_3DMODEL_DIR}", M3D).replace("$" + "{KICAD9_3DMODEL_DIR}", M3D)
 if "(stackup" not in pcb_txt:
     pcb_txt = pcb_txt.replace("\t(setup\n", "\t(setup\n" + stackup_sexpr + "\n", 1)

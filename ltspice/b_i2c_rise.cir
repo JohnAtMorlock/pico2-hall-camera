@@ -1,0 +1,16 @@
+* (b) I2C SDA/SCL rise time: 4.7 kOhm pull-up to +3V3, bus capacitance 10 pF / 50 pF.
+* Open-drain driver released at t = 1 us (driver output capacitance included in CBUS).
+.param RP=4.7k CBUS=10p
+VDD vdd 0 3.3
+RP vdd bus {RP}
+CB bus 0 {CBUS}
+* open-drain NMOS-like switch, held low until 1 us
+SW bus 0 ctl 0 SWN
+.model SWN SW(RON=20 ROFF=1G VT=1.5 VH=0.1)
+VCTL ctl 0 PULSE(3.3 0 1u 1n 1n 10u 20u)
+.tran 0.2n 4u
+.control
+run
+wrdata out.dat v(bus)
+.endc
+.end

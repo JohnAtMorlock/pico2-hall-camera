@@ -1,17 +1,17 @@
 # Design Report: 8×8 Hall-Effect Magnetic Camera PCB (Raspberry Pi Pico 2 / RP2350 + DRV5053OA)
 
 **Project:** Open Hardware (MIT) — 8×8 Hall-sensor array magnetic imaging  
-**Board:** `hall_array_8x8.kicad_pcb` & `hall_array_8x8.kicad_sch` (**Rev 1.3**, 108.0 × 60.0 mm, 4-layer FR-4, fabrication-ready)  
+**Board:** `hall_array_8x8.kicad_pcb` & `hall_array_8x8.kicad_sch` (**Rev 1.4**, 108.0 × 60.0 mm, 4-layer FR-4, fabrication-ready)  
 **Date:** Wednesday, December 23, 2026 (America/Denver)  
 **Ambient assumption:** 25 °C. IC junction ceiling ≤ 100 °C.
 
-![KiCad 10 3D render of the Rev 1.3 carrier board](figures/fig00_pcb_3d_render.png)
+![KiCad 10 3D render of the Rev 1.4 carrier board](figures/fig00_pcb_3d_render.png)
 
 ## 1. Overview & Requirements
 
 The carrier board integrates a drop-in **Raspberry Pi Pico 2** module (`U1`, MPN `SC1631`, RP2350A + 4 MB flash + crystal + RT6150B 3.3 V regulator + USB micro-B + BOOTSEL) with an **8×8 array of TI DRV5053OA linear Hall sensors** (`U101`–`U164`) on an exact 5.0 × 5.0 mm grid, read through **four CD74HC4067 16:1 analog multiplexers** (`U65`–`U68`) into one **TI ADS1115 16-bit I²C ADC** (`U69`).
 
-**Rev 1.3 Fabrication Release:** Completes 100% orthogonal routing of all 64 Hall-sensor outputs, all 4 mux-to-ADC lines, and all local supply/pull-up/test-point connections to achieve **0 DRC errors, 0 DRC warnings, 0 unconnected items, and 0 diagonal tracks** in KiCad 10.0.8, paired with a matching KiCad 10 schematic (`0` ERC errors), added `TP5` (`5V`) test point, and complete JLCPCB fabrication outputs (Gerbers, Excellon drills, CPL, BOM).
+**Rev 1.4 Pre-Fabrication Release:** Keeps the Rev 1.3 100% orthogonal routing and adds the pre-fabrication audit fixes: corrected multiplexer order code `CD74HC4067PWR` (`U65`–`U68`), a 4.7 µF `+5V_VBUS` bulk capacitor `C16` next to Pico 2 pin 40, a 10 µF `+3V3` bulk capacitor `C17` next to `U69`, eight 0402 100 nF column-0 bypass capacitors `C201`–`C208` on the left edge of sensor column 0, and the `ADS1115` `ALERT/RDY` output (pin 2) routed to Pico 2 pin 29 (`GP22`). KiCad 10.0.8 reports **0 DRC errors, 0 DRC warnings, 0 unconnected items, 0 diagonal tracks, 0 ERC errors and 0 schematic-parity issues**.
 
 | Parameter | Specification |
 |---|---|
@@ -21,7 +21,7 @@ The carrier board integrates a drop-in **Raspberry Pi Pico 2** module (`U1`, MPN
 | Design Rules | JLCPCB 4-layer 5/5 mil (`0.127 mm` min trace/space, `0.25/0.45 mm` min signal via) |
 | Controller | Raspberry Pi Pico 2 (`U1`, `Module:RaspberryPi_Pico_SMD`), vertical on left, USB at top |
 | Sensors | 64× `DRV5053OAQDBZR` (SOT-23) on 5.0 mm pitch (35 × 35 mm active area), powered from `+5V_VBUS` |
-| Readout | 4× `CD74HC4067SM96` (`U65`–`U68`), 1× `ADS1115IDGSR` (`U69`), 2× 4.7 kΩ I²C pull-ups (`R5`–`R6`), 5× test points (`5V`, `3V3`, `GND`, `SDA`, `SCL`) |
+| Readout | 4× `CD74HC4067PWR` (`U65`–`U68`), 1× `ADS1115IDGSR` (`U69`), 2× 4.7 kΩ I²C pull-ups (`R5`–`R6`), 5× test points (`5V`, `3V3`, `GND`, `SDA`, `SCL`) |
 
 ### Module Pin Assignment (Pico 2 Right Edge)
 
@@ -36,10 +36,11 @@ The carrier board integrates a drop-in **Raspberry Pi Pico 2** module (`U1`, MPN
 | 25 | GP19 | `MUX_S3` | `S3` |
 | 26 | GP20 | `I2C_SDA` | `SDA` |
 | 27 | GP21 | `I2C_SCL` | `SCL` |
+| 29 | GP22 | `ADC_ALERT` (`ADS1115` `ALERT/RDY`, pin 2) | `GP22` |
 
 ## 2. Theory of Operation & Channel Mapping
 
-USB 5 V enters the Pico 2. **VBUS** (pin 40) feeds the `+5V_VBUS` zone on `In2.Cu` via a 0.5 mm orthogonal trace on `B.Cu` (tapping `TP5` on `F.Cu`), powering all 64 DRV5053OA sensors and their eight 100 nF row bypass capacitors (`C101`–`C108`). **3V3(OUT)** (pin 36) feeds the `+3V3` zone on `In2.Cu` via a 0.35 mm trace and via, powering only the readout column (`U65`–`U69`, `C11`–`C15`, `R5`–`R6`, `TP1`).
+USB 5 V enters the Pico 2. **VBUS** (pin 40) feeds the `+5V_VBUS` zone on `In2.Cu` via a 0.5 mm orthogonal trace on `B.Cu` (tapping `TP5` on `F.Cu`), powering all 64 DRV5053OA sensors and their eight 100 nF row bypass capacitors (`C101`–`C108`), the eight 0402 100 nF column-0 bypass capacitors (`C201`–`C208`), and the 4.7 µF 0805 bulk capacitor `C16` placed next to pin 40. **3V3(OUT)** (pin 36) feeds the `+3V3` zone on `In2.Cu` via a 0.35 mm trace and via, powering only the readout column (`U65`–`U69`, `C11`–`C15`, `R5`–`R6`, `TP1`) plus the 10 µF 0805 bulk capacitor `C17` next to `U69`.
 
 Because the DRV5053OA contains an internal voltage regulator (operating from 2.5 V to 38 V), its analog output remains bounded to **0.2–1.8 V** (1.0 V quiescent at 0 mT, −11 mV/mT typical) regardless of whether `V_CC` is 3.3 V or 5 V. Running the 64 sensors from `+5V_VBUS` removes 173–230 mA from the Pico 2's onboard 3.3 V buck-boost converter while keeping every sensor output safely within the 3.3 V input range of the CD74HC4067 multiplexers and ADS1115 ADC.
 
@@ -58,10 +59,11 @@ To route all 64 Hall-sensor outputs 100% on `F.Cu` with zero vias and zero cross
 
 ## 3. Component Selection, Tolerance & Derating Justification
 
-- **Raspberry Pi Pico 2 (`SC1631`):** Drop-in castellated module replaces discrete RP2350A, QSPI flash, 12 MHz crystal, buck-boost LDO, USB-C receptacle, and buttons with one reflowable assembly.
+- **Raspberry Pi Pico 2 (`SC1631`):** Drop-in castellated module replaces discrete RP2350A, QSPI flash, 12 MHz crystal, buck-boost LDO, USB Micro-B receptacle, and buttons with one reflowable assembly.
 - **Sensors on `+5V_VBUS`:** Offloads 172.8 mA typ / 230.4 mA max from Pico 2 `3V3(OUT)` (300 mA limit), boosting `3V3(OUT)` margin from 1.29× to **>150×**.
 - **100 nF 16 V X7R 0603 decoupling (`C11`–`C15`, `C101`–`C108`):** 3.0× voltage derating on 5.25 V VBUS and 4.6× on 3.45 V `+3V3`, retaining >80% effective capacitance under DC bias.
 - **4.7 kΩ 1% 0603 I²C pull-ups (`R5`, `R6`):** Standard 1% thick-film parts suffice (rise-time budget tolerates ±10%); <3 mW peak dissipation vs. 100 mW rating (>30× margin).
+- **Bulk and column-0 capacitors (Rev 1.4):** `C16` 4.7 µF 16 V X7R 0805 on `+5V_VBUS` (3.05× voltage derating at 5.25 V) keeps the total local `+5V_VBUS` capacitance at 4.7 µF + 21 × 100 nF = 6.8 µF, below the 10 µF USB inrush limit. `C17` 10 µF 10 V X7R 0805 on `+3V3` (2.9× at 3.45 V) stiffens the readout supply. `C201`–`C208` 100 nF 16 V X7R 0402 give each column-0 sensor a local bypass.
 - **TI `DRV5053OAQDBZR`:** Widest linear magnetic range (±73 mT typical) in the DRV5053 family; per-pixel two-point software calibration removes part-to-part offset and gain spread.
 
 ## 4. Power Analysis & V/I/P/T Derating Table (25 °C Ambient)
@@ -91,21 +93,55 @@ To route all 64 Hall-sensor outputs 100% on `F.Cu` with zero vias and zero cross
 |---|---|---|---|---|---|---|
 | `U1` | Raspberry Pi Pico 2 | `3V3(OUT)` current | < 2 mA | 300 mA | > 150× | ~32 °C (regulator lightly loaded) |
 | `U1` | Raspberry Pi Pico 2 | USB `VBUS` total draw | 280 mA | 500 mA (USB 2.0) | 1.79× | ~32 °C |
-| `U101`–`U164` | `DRV5053OAQDBZR` | `V_CC` / dissipation | 5.25 V / 18 mW | 38 V abs max | 7.2× V | ~28 °C each (well below 100 °C) |
-| `U65`–`U68` | `CD74HC4067SM96` | `V_CC` / dissipation | 3.45 V / < 1 mW | 6.0 V | 1.74× V | ~25.5 °C |
+| `U101`–`U164` | `DRV5053OAQDBZR` | `V_CC` / dissipation | 5.25 V / 18 mW | 38 V abs max | 7.2× V | ~35–42 °C local array temperature in still air (estimate) |
+| `U65`–`U68` | `CD74HC4067PWR` | `V_CC` / dissipation | 3.45 V / < 1 mW | 6.0 V | 1.74× V | ~25.5 °C |
 | `U69` | `ADS1115IDGSR` | `V_DD` / dissipation | 3.45 V / 1.0 mW | 5.5 V | 1.59× V | ~25.5 °C |
 | `C101`–`C108` | 100 nF 16 V X7R 0603 | DC bias voltage | 5.25 V | 16 V | 3.05× V | ~26 °C |
 | `C11`–`C15` | 100 nF 16 V X7R 0603 | DC bias voltage | 3.45 V | 16 V | 4.64× V | ~26 °C |
 | `R5`, `R6` | 4.7 kΩ 1% 0603 | Power dissipation | < 3 mW | 100 mW | > 30× P | ~26 °C |
+| `C16` | 4.7 µF 16 V X7R 0805 | DC bias voltage | 5.25 V | 16 V | 3.05× V | ~26 °C |
+| `C17` | 10 µF 10 V X7R 0805 | DC bias voltage | 3.45 V | 10 V | 2.90× V | ~26 °C |
+| `C201`–`C208` | 100 nF 16 V X7R 0402 | DC bias voltage | 5.25 V | 16 V | 3.05× V | ~35–42 °C (inside the array area) |
 
-No power MOSFETs or wound magnetics are present on this carrier board; all IC temperatures remain under 35 °C at 25 °C ambient (well below the 100 °C hard ceiling).
+No power MOSFETs or wound magnetics are present on this carrier board. The 64 sensors together dissipate about 0.86 W typical / 1.15 W maximum inside the 35 × 35 mm array, so the local still-air temperature of `U101`–`U164` is estimated at **~35–42 °C** at 25 °C ambient; readout ICs stay near ambient. All temperatures remain far below the 100 °C ceiling.
 
 ## 5. 4-Layer Copper Stackup, SI/PI & Verification Summary
 
-![4-layer copper stackup composite of Rev 1.3](figures/fig00b_pcb_4layers.png)
+![4-layer copper stackup composite of Rev 1.4](figures/fig00b_pcb_4layers.png)
+
+![KiCad 10 3D render of the Rev 1.4 board, bottom side](figures/fig00_pcb_3d_back.png)
 
 - **Reference plane integrity (Bogatin SI):** `In1.Cu` is one solid, uninterrupted `GND` plane directly adjacent to `F.Cu`, providing a continuous low-inductance return path under all 64 analog Hall traces and digital I²C/mux lines. `In2.Cu` carries the split power plane (`+3V3` from `x = 136.5` to `156.3 mm`; `+5V_VBUS` from `x = 157.5 mm` to right edge; `1.2 mm` isolation gap). `B.Cu` carries orthogonal control/ADC routing inside a stitched `GND` pour.
-- **Via fencing & geometry:** 314 through-hole vias including perimeter and analog/digital isolation ground fences; **596 orthogonal track segments (0 diagonal)**; 90° rotations only; 94 footprints (85 BOM parts in 7 groups + 4× M3 + 5× test points); 6 selective visible refs (`U1`, `U65`–`U69`).
+- **Via fencing & geometry:** 327 through-hole vias including perimeter and analog/digital isolation ground fences; **647 orthogonal track segments (0 diagonal)**; 90° rotations only; 104 footprints (95 BOM parts + 4× M3 + 5× test points); 8 selective visible refs (`U1`, `U65`–`U69`, `C16`, `C17`).
 - **KiCad 10.0.8 PCB DRC (`--severity-all`):** **0 errors, 0 warnings, 0 unconnected items**.
-- **KiCad 10.0.8 Schematic ERC (`--severity-all`):** **0 errors** (matching 1:1 schematic in `hall_array_8x8.kicad_sch`, exported to `figures/fig00c_schematic.png`).
-- **Fabrication package (`kicad/fab/`):** `hall_array_8x8_rev1.3_gerbers.zip` (11 Gerbers + Excellon drill + drill map), `hall_array_8x8_rev1.3_cpl.csv`, `hall_array_8x8_rev1.3_bom.csv`, and Interactive HTML BoM `kicad/bom/hall_array_8x8_ibom.html`.
+- **KiCad 10.0.8 Schematic ERC (`--severity-error`):** **0 errors** (matching schematic in `hall_array_8x8.kicad_sch`, shown below).
+- **KiCad 10.0.8 schematic parity (`pcb drc --schematic-parity`):** **0 issues**. PCB footprints carry their library nicknames (resolved through the project `fp-lib-table`), and PCB net names match the schematic netlist: power nets `GND`, `+3V3`, `+5V_VBUS` without a prefix, local labels such as `/I2C_SDA` with the root-sheet `/`.
+
+![KiCad 10 schematic of the Rev 1.4 board](figures/fig00c_schematic.png)
+- **Fabrication package (`kicad/fab/`):** `hall_array_8x8_rev1.4_gerbers.zip` (11 Gerbers + job file, separate `hall_array_8x8-PTH.drl` and `hall_array_8x8-NPTH.drl` Excellon drills with one drill map each), JLCPCB `hall_array_8x8_rev1.4_bom.csv` (with `LCSC Part #` column) and `hall_array_8x8_rev1.4_cpl.csv` (`Designator,Mid X,Mid Y,Layer,Rotation`), plus Interactive HTML BoM `kicad/bom/hall_array_8x8_ibom.html`. `U1` (Pico 2) is marked **DNP / manual post-reflow** in the BOM and left out of the CPL, because the castellated module is soldered by hand after reflow. `DRV5053OAQDBZR` is LCSC `C165150`; the other LCSC codes are marked `TBD (verify before JLCPCB order)`.
+
+## 6. Analog Readout Corners, I²C Rise Time & VBUS Inrush (ngspice-44.2)
+
+The corner suite in `ltspice/` (`a_analog_chain.cir`, `b_i2c_rise.cir`, `c_vbus_inrush.cir`, run by `run_corners.py`, metrics in `ltspice/sim_metrics.json`) checks the readout chain, the I²C bus and the `+5V_VBUS` startup.
+
+**Multiplexer on-resistance at `V_CC` = 3.3 V:** the TI `CD74HC4067` datasheet specifies `R_on` only at `V_CC` = 4.5 V and 6 V (about 70 Ω typ / 160 Ω max at 4.5 V, 25 °C). At 3.3 V, `R_on` is **estimated at 150 Ω nominal to 300 Ω worst case**. The `DRV5053OA` output resistance is not specified by TI, so **50 Ω nominal / 100 Ω worst case is assumed**. Mux capacitances are 5 pF per selected input and 50 pF at the common output. The `ADS1115` input at PGA ±2.048 V is 4.9 MΩ differential in parallel with 6 MΩ common-mode (2.70 MΩ single-ended).
+
+| Check | Corner | Result |
+|---|---|---|
+| DC gain error, 1.8 V input | `R_out` 50 Ω, `R_on` 150 Ω | 74.2 ppm (2.14 LSB on ±4.096 V) |
+| DC gain error | `R_out` 50 Ω, `R_on` 300 Ω | 129.8 ppm (3.74 LSB) |
+| DC gain error | `R_out` 100 Ω, `R_on` 150 Ω | 92.8 ppm (2.67 LSB) |
+| DC gain error | `R_out` 100 Ω, `R_on` 300 Ω | 148.4 ppm (4.27 LSB) |
+| Settling to 1 LSB after channel select (0.2 → 1.8 V) | four corners above | 105 ns to 209 ns |
+| Adjacent-channel crosstalk peak (adjacent 0.2 → 1.8 V in 1 ns) | 1 pF off-switch feedthrough (assumed) | 7.00–7.02 mV (112 LSB), < 0.2 µV after 58 µs |
+| Adjacent-channel crosstalk peak | 5 pF off-switch feedthrough (assumed), worst case | 32.6 mV (522 LSB), decays within ~150 ns |
+| I²C rise time 30–70 %, 4.7 kΩ pull-ups | 10 pF bus | 39.8 ns |
+| I²C rise time 30–70 % | 50 pF bus | 199.1 ns |
+| `+5V_VBUS` peak inrush | 4.7 µF bulk + 2.1 µF bypass | 2.25 A (0.80 A without `C16`) |
+| `+5V_VBUS` peak / steady | 172.8 mA typ / 230.4 mA max sensor load | 5.30 V peak; 4.957 V / 4.942 V steady |
+| `+5V_VBUS` droop on +20 % load step | with `C16` | 15.3–20.5 mV (25.2–33.6 mV without `C16`) |
+
+The I²C rise times pass both the 1000 ns limit at 100 kHz and the 300 ns limit at 400 kHz (100 ns margin at 50 pF). The DC gain error is a fixed, calibratable scale factor of at most 0.015 %. Channel settling of ≤ 209 ns is negligible next to the 1.16 ms ADS1115 conversion period, so adjacent-channel edges only matter if a conversion starts within ~150 ns of a neighbour changing. The USB source is modelled behind an assumed 0.25 Ω + 1 µH cable and connector impedance with a 20 µs ramp, so the inrush peak depends on that assumption; the 6.8 µF local capacitance stays under the 10 µF USB limit.
+
+![ngspice-44.2 worst-case corner checks](figures/fig06_ltspice_corners.png)
+
