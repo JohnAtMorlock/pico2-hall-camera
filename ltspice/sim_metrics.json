@@ -1,5 +1,5 @@
 {
-  "simulator": "ngspice-44.2 : Circuit level simulation program",
+  "simulator": "ngspice-41 : Circuit level simulation program",
   "assumptions": {
     "DRV5053OA_R_out_ohm": "50 nominal / 100 worst case (assumed; not specified in TI SLIS153)",
     "CD74HC4067_R_on_ohm_at_3V3": "150 nominal / 300 worst case (estimate; datasheet specifies R_on only at 4.5 V and 6 V)",

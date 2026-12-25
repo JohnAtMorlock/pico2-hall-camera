@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the Rev 1.4 ngspice corner suite and write sim_metrics.json + figures/fig06_ltspice_corners.png."""
+"""Run the Rev 1.5 ngspice corner suite and write sim_metrics.json + figures/fig06_ltspice_corners.png."""
 import json, os, subprocess, itertools
 import numpy as np
 import matplotlib
@@ -7,10 +7,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FIG = os.path.join(HERE, "..", "figures", "fig06_ltspice_corners.png")
+FIG = os.path.join(HERE, "..", "docs", "figures", "fig06_ltspice_corners.png")
 WORK = os.path.join(HERE, "runs")
 os.makedirs(WORK, exist_ok=True)
-NG = "ngspice"
+NG = os.environ.get("NGSPICE", "/workspace/pcb-magnetics/bin/ngspice")
 
 def run(deck, params, tag):
     src = open(os.path.join(HERE, deck)).read()

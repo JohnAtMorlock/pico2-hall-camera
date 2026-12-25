@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a clean, ERC-verified KiCad 10 schematic for the 8x8 Hall Camera (Rev 1.4)."""
+"""Generate a clean, ERC-verified KiCad 10 schematic for the 8x8 Hall Camera (Rev 1.5)."""
 import os
 import uuid
 
@@ -32,7 +32,7 @@ def sym_box(x0, y0, x1, y1, fill="background"):
 def make_lib_symbols():
     syms = []
 
-    syms.append('''    (symbol "power:GND" (power) (pin_names (offset 0)) (exclude_from_sim no) (in_bom yes) (on_board yes)
+    syms.append('''    (symbol "HallCamera:GND" (power) (pin_names (offset 0)) (exclude_from_sim no) (in_bom yes) (on_board yes)
       (property "Reference" "#PWR" (at 0 -6.35 0) (effects (font (size 1.27 1.27)) (hide yes)))
       (property "Value" "GND" (at 0 -3.81 0) (effects (font (size 1.016 1.016))))
       (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
@@ -49,7 +49,7 @@ def make_lib_symbols():
       )
     )''')
 
-    syms.append('''    (symbol "power:+3V3" (power) (pin_names (offset 0)) (exclude_from_sim no) (in_bom yes) (on_board yes)
+    syms.append('''    (symbol "HallCamera:+3V3" (power) (pin_names (offset 0)) (exclude_from_sim no) (in_bom yes) (on_board yes)
       (property "Reference" "#PWR" (at 0 -3.81 0) (effects (font (size 1.27 1.27)) (hide yes)))
       (property "Value" "+3V3" (at 0 3.556 0) (effects (font (size 1.016 1.016))))
       (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
@@ -67,7 +67,7 @@ def make_lib_symbols():
       )
     )''')
 
-    syms.append('''    (symbol "power:+5V_VBUS" (power) (pin_names (offset 0)) (exclude_from_sim no) (in_bom yes) (on_board yes)
+    syms.append('''    (symbol "HallCamera:+5V_VBUS" (power) (pin_names (offset 0)) (exclude_from_sim no) (in_bom yes) (on_board yes)
       (property "Reference" "#PWR" (at 0 -3.81 0) (effects (font (size 1.27 1.27)) (hide yes)))
       (property "Value" "+5V_VBUS" (at 0 3.556 0) (effects (font (size 1.016 1.016))))
       (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
@@ -85,7 +85,7 @@ def make_lib_symbols():
       )
     )''')
 
-    syms.append('''    (symbol "power:PWR_FLAG" (power) (pin_names (offset 0)) (exclude_from_sim no) (in_bom yes) (on_board yes)
+    syms.append('''    (symbol "HallCamera:PWR_FLAG" (power) (pin_names (offset 0)) (exclude_from_sim no) (in_bom yes) (on_board yes)
       (property "Reference" "#FLG" (at 0 1.905 0) (effects (font (size 1.27 1.27)) (hide yes)))
       (property "Value" "PWR_FLAG" (at 0 3.81 0) (effects (font (size 1.016 1.016))))
       (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
@@ -102,7 +102,7 @@ def make_lib_symbols():
       )
     )''')
 
-    syms.append('''    (symbol "Device:C" (pin_numbers (hide yes)) (pin_names (offset 0.254)) (exclude_from_sim no) (in_bom yes) (on_board yes)
+    syms.append('''    (symbol "HallCamera:C" (pin_numbers (hide yes)) (pin_names (offset 0.254)) (exclude_from_sim no) (in_bom yes) (on_board yes)
       (property "Reference" "C" (at 1.524 1.27 0) (effects (font (size 1.016 1.016)) (justify left)))
       (property "Value" "C" (at 1.524 -1.27 0) (effects (font (size 1.016 1.016)) (justify left)))
       (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
@@ -117,7 +117,7 @@ def make_lib_symbols():
       )
     )''')
 
-    syms.append('''    (symbol "Device:R" (pin_numbers (hide yes)) (pin_names (offset 0)) (exclude_from_sim no) (in_bom yes) (on_board yes)
+    syms.append('''    (symbol "HallCamera:R" (pin_numbers (hide yes)) (pin_names (offset 0)) (exclude_from_sim no) (in_bom yes) (on_board yes)
       (property "Reference" "R" (at 1.778 1.27 0) (effects (font (size 1.016 1.016)) (justify left)))
       (property "Value" "R" (at 1.778 -1.27 0) (effects (font (size 1.016 1.016)) (justify left)))
       (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
@@ -131,7 +131,7 @@ def make_lib_symbols():
       )
     )''')
 
-    syms.append('''    (symbol "Connector:TestPoint" (pin_numbers (hide yes)) (pin_names (offset 0.762) (hide yes)) (exclude_from_sim no) (in_bom yes) (on_board yes)
+    syms.append('''    (symbol "HallCamera:TestPoint" (pin_numbers (hide yes)) (pin_names (offset 0.762) (hide yes)) (exclude_from_sim no) (in_bom yes) (on_board yes)
       (property "Reference" "TP" (at 0 2.032 0) (effects (font (size 1.016 1.016))))
       (property "Value" "TestPoint" (at 0 -2.032 0) (effects (font (size 1.016 1.016))))
       (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
@@ -144,7 +144,7 @@ def make_lib_symbols():
       )
     )''')
 
-    syms.append('''    (symbol "Mechanical:MountingHole" (exclude_from_sim no) (in_bom no) (on_board yes)
+    syms.append('''    (symbol "HallCamera:MountingHole" (exclude_from_sim no) (in_bom no) (on_board yes)
       (property "Reference" "H" (at 0 2.286 0) (effects (font (size 1.016 1.016))))
       (property "Value" "M3" (at 0 -2.286 0) (effects (font (size 1.016 1.016))))
       (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
@@ -155,7 +155,7 @@ def make_lib_symbols():
     )''')
 
     syms.append(
-        '    (symbol "Local:DRV5053OA" (pin_names (offset 0.762)) (exclude_from_sim no) (in_bom yes) (on_board yes)\n'
+        '    (symbol "HallCamera:DRV5053OA" (pin_names (offset 0.762)) (exclude_from_sim no) (in_bom yes) (on_board yes)\n'
         '      (property "Reference" "U" (at -2.54 3.81 0) (effects (font (size 0.889 0.889)) (justify left)))\n'
         '      (property "Value" "DRV5053OA" (at -2.54 -4.318 0) (effects (font (size 0.762 0.762)) (justify left)))\n'
         '      (property "Footprint" "Package_TO_SOT_SMD:SOT-23" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))\n'
@@ -181,7 +181,7 @@ def make_lib_symbols():
         pin_s("output", 12.70, -2.54, 180, 2.54, "ALERT", "2"),
     ]
     syms.append(
-        '    (symbol "Local:ADS1115" (pin_names (offset 1.016)) (exclude_from_sim no) (in_bom yes) (on_board yes)\n'
+        '    (symbol "HallCamera:ADS1115" (pin_names (offset 1.016)) (exclude_from_sim no) (in_bom yes) (on_board yes)\n'
         '      (property "Reference" "U" (at -10.16 11.43 0) (effects (font (size 1.27 1.27)) (justify left)))\n'
         '      (property "Value" "ADS1115" (at 10.16 11.43 0) (effects (font (size 1.27 1.27)) (justify right)))\n'
         '      (property "Footprint" "Package_SO:MSOP-10_3x3mm_P0.5mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))\n'
@@ -211,7 +211,7 @@ def make_lib_symbols():
         mux_pins.append(pin_s("passive", 12.70, py, 180, 2.54, pname, pnum))
 
     syms.append(
-        '    (symbol "Local:CD74HC4067" (pin_names (offset 1.016)) (exclude_from_sim no) (in_bom yes) (on_board yes)\n'
+        '    (symbol "HallCamera:CD74HC4067" (pin_names (offset 1.016)) (exclude_from_sim no) (in_bom yes) (on_board yes)\n'
         '      (property "Reference" "U" (at -10.16 24.13 0) (effects (font (size 1.27 1.27)) (justify left)))\n'
         '      (property "Value" "CD74HC4067" (at 10.16 24.13 0) (effects (font (size 1.27 1.27)) (justify right)))\n'
         '      (property "Footprint" "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))\n'
@@ -221,7 +221,7 @@ def make_lib_symbols():
     )
 
     pico_pins = [
-        pin_s("power_out", 15.24, 15.24, 180, 2.54, "VBUS (5V)", "40"),
+        pin_s("power_out", 15.24, 15.24, 180, 2.54, "VBUS(5V)", "40"),
         pin_s("power_out", 15.24, 10.16, 180, 2.54, "3V3(OUT)", "36"),
         pin_s("bidirectional", 15.24, 7.62, 180, 2.54, "GP22/ALERT", "29"),
         pin_s("bidirectional", 15.24, 2.54, 180, 2.54, "GP21/SCL", "27"),
@@ -236,7 +236,7 @@ def make_lib_symbols():
         pico_pins.append(pin_s("passive", 0.00, -20.32, 90, 2.54, "GND", gnum, hide=True))
 
     syms.append(
-        '    (symbol "Local:RaspberryPi_Pico2" (pin_names (offset 1.016)) (exclude_from_sim no) (in_bom yes) (on_board yes)\n'
+        '    (symbol "HallCamera:RaspberryPi_Pico2" (pin_names (offset 1.016)) (exclude_from_sim no) (in_bom yes) (on_board yes)\n'
         '      (property "Reference" "U" (at -12.70 19.05 0) (effects (font (size 1.27 1.27)) (justify left)))\n'
         '      (property "Value" "Raspberry Pi Pico 2 (RP2350)" (at 0 21.59 0) (effects (font (size 1.27 1.27))))\n'
         '      (property "Footprint" "Module:RaspberryPi_Pico_SMD" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))\n'
@@ -308,13 +308,14 @@ def add_sym(lib_id, ref, val, x, y, ang=0, fp="", mpn="", desc="", ref_pos=None,
     if desc:
         extra += f'    (property "Description" "{desc}" (at {x:.2f} {y:.2f} 0) (effects (font (size 1.27 1.27)) (hide yes)))\n'
     # Test points are bare copper pads (not placed parts) -> excluded from BOM, matching the PCB footprints
-    in_bom = "no" if lib_id.startswith("power:") or lib_id in ("Mechanical:MountingHole", "Connector:TestPoint") else "yes"
-    on_brd = "no" if lib_id.startswith("power:") else "yes"
+    _is_pwr = lib_id in ("HallCamera:GND", "HallCamera:+3V3", "HallCamera:+5V_VBUS", "HallCamera:PWR_FLAG")
+    in_bom = "no" if _is_pwr or lib_id in ("HallCamera:MountingHole", "HallCamera:TestPoint") else "yes"
+    on_brd = "no" if _is_pwr else "yes"
     items.append(
         f'  (symbol (lib_id "{lib_id}") (at {x:.2f} {y:.2f} {ang}) (unit 1)\n'
         f'    (exclude_from_sim no) (in_bom {in_bom}) (on_board {on_brd}) (dnp no)\n'
         f'    (uuid "{uid()}")\n'
-        f'    (property "Reference" "{ref}" (at {rx:.2f} {ry:.2f} 0) (effects (font (size 1.016 1.016)){" (hide yes)" if lib_id.startswith("power:") else ""}))\n'
+        f'    (property "Reference" "{ref}" (at {rx:.2f} {ry:.2f} 0) (effects (font (size 1.016 1.016)){" (hide yes)" if _is_pwr else ""}))\n'
         f'    (property "Value" "{val}" (at {vx:.2f} {vy:.2f} 0) (effects (font (size 0.889 0.889)){vh}))\n'
         f'    (property "Footprint" "{fp}" (at {x:.2f} {y:.2f} 0) (effects (font (size 1.27 1.27)) (hide yes)))\n'
         f'    (property "Datasheet" "" (at {x:.2f} {y:.2f} 0) (effects (font (size 1.27 1.27)) (hide yes)))\n'
@@ -328,19 +329,19 @@ def pwr(name, x, y):
     ref = f"#PWR{pwr_idx:03d}"
     pwr_idx += 1
     vy = y + 3.81 if name == "GND" else y - 3.556
-    add_sym(f"power:{name}", ref, name, x, y, ref_pos=(x, y), val_pos=(x, vy))
+    add_sym(f"HallCamera:{name}", ref, name, x, y, ref_pos=(x, y), val_pos=(x, vy))
 
 def pwr_flag(x, y):
     global pwr_idx
     ref = f"#FLG{pwr_idx:03d}"
     pwr_idx += 1
-    add_sym("power:PWR_FLAG", ref, "PWR_FLAG", x, y, ref_pos=(x, y), val_pos=(x, y - 3.81))
+    add_sym("HallCamera:PWR_FLAG", ref, "PWR_FLAG", x, y, ref_pos=(x, y), val_pos=(x, y - 3.81))
 
 # BLOCK 1: CONTROLLER & POWER (PICO 2)
 dashed_box(20.32, 20.32, 121.92, 144.78, "CONTROLLER & POWER (PICO 2)")
 UX, UY = 55.88, 66.04
 add_sym(
-    "Local:RaspberryPi_Pico2", "U1", "Raspberry Pi Pico 2 (RP2350)", UX, UY,
+    "HallCamera:RaspberryPi_Pico2", "U1", "Raspberry Pi Pico 2 (RP2350)", UX, UY,
     fp="Module:RaspberryPi_Pico_SMD", mpn="SC1631",
     desc="Raspberry Pi Pico 2 module (RP2350A, 4 MB flash, USB, 3.3 V regulator)",
     ref_pos=(UX - 10.16, UY - 19.685), val_pos=(UX + 2.54, UY - 19.685)
@@ -383,7 +384,7 @@ tp_rows = [
 ]
 for idx, (ref, val, netn, is_pwr) in enumerate(tp_rows):
     tx, ty = 38.10, 104.14 + idx * 7.62
-    add_sym("Connector:TestPoint", ref, val, tx, ty, fp="TestPoint:TestPoint_Pad_D1.0mm",
+    add_sym("HallCamera:TestPoint", ref, val, tx, ty, fp="TestPoint:TestPoint_Pad_D1.0mm",
             desc=f"1.0mm Test Point ({val})", ref_pos=(tx + 3.81, ty - 1.27), val_pos=(tx + 3.81, ty + 1.27))
     wire(tx - 2.54, ty, tx - 7.62, ty)
     if is_pwr:
@@ -393,12 +394,12 @@ for idx, (ref, val, netn, is_pwr) in enumerate(tp_rows):
 
 for idx in range(4):
     hx, hy = 73.66 + idx * 10.16, 106.68
-    add_sym("Mechanical:MountingHole", f"H{idx+1}", "M3", hx, hy,
+    add_sym("HallCamera:MountingHole", f"H{idx+1}", "M3", hx, hy,
             fp="MountingHole:MountingHole_3.2mm_M3", desc="M3 Mounting Hole (NPTH)",
             ref_pos=(hx, hy - 2.54), val_pos=(hx, hy + 2.54))
 
 note(
-    "POWER ARCHITECTURE (REV 1.4 SPLIT RAIL):\n"
+    "POWER ARCHITECTURE (REV 1.5 SPLIT RAIL):\n"
     "- +5V_VBUS (Pico pin 40, USB 5V): feeds 64x DRV5053OA\n"
     "  (172.8 mA typ / 230.4 mA max @ 125 C).\n"
     "- +3V3 (Pico pin 36, 300 mA limit): feeds 4x CD74HC4067,\n"
@@ -410,7 +411,7 @@ note(
 
 # Rev 1.4: 4.7 uF VBUS bulk capacitor near Pico 2 pin 40 (below the 10 uF USB inrush limit)
 C16X, C16Y = 96.52, 55.88
-add_sym("Device:C", "C16", "4.7uF 16V", C16X, C16Y,
+add_sym("HallCamera:C", "C16", "4.7uF 16V", C16X, C16Y,
         fp="Capacitor_SMD:C_0805_2012Metric", mpn="", desc="4.7uF 16V X7R 0805 VBUS Bulk (near Pico 2 pin 40)",
         ref_pos=(C16X + 3.81, C16Y - 1.27), val_pos=(C16X + 3.81, C16Y + 1.27))
 wire(C16X, C16Y - 3.81, C16X, C16Y - 6.35)
@@ -419,10 +420,10 @@ wire(C16X, C16Y + 3.81, C16X, C16Y + 6.35)
 pwr("GND", C16X, C16Y + 6.35)
 
 # BLOCK 2: 16-BIT ADC & I2C READOUT (ADS1115)
-dashed_box(20.32, 152.40, 121.92, 274.32, "16-BIT ADC & I2C READOUT (ADS1115)")
-AX, AY = 68.58, 200.66
+dashed_box(20.32, 152.40, 121.92, 325.12, "16-BIT ADC & I2C READOUT (ADS1115)")
+AX, AY = 68.58, 215.90
 add_sym(
-    "Local:ADS1115", "U69", "ADS1115", AX, AY,
+    "HallCamera:ADS1115", "U69", "ADS1115", AX, AY,
     fp="Package_SO:MSOP-10_3x3mm_P0.5mm", mpn="ADS1115IDGSR",
     desc="16-Bit 860SPS 4-Ch I2C ADC MSOP-10",
     ref_pos=(AX - 7.62, AY - 11.43), val_pos=(AX + 7.62, AY - 11.43)
@@ -447,8 +448,8 @@ label("I2C_SCL", AX + 22.86, AY - 2.54, 0, "left")
 wire(AX + 12.70, AY + 2.54, AX + 22.86, AY + 2.54)
 label("ADC_ALERT", AX + 22.86, AY + 2.54, 0, "left")
 
-C15X, C15Y = 35.56, 200.66
-add_sym("Device:C", "C15", "100nF 16V", C15X, C15Y,
+C15X, C15Y = 33.02, 175.26
+add_sym("HallCamera:C", "C15", "100nF 16V", C15X, C15Y,
         fp="Capacitor_SMD:C_0603_1608Metric", mpn="CL10B104KO8NNNC", desc="100nF 16V X7R 0603",
         ref_pos=(C15X + 3.81, C15Y - 1.27), val_pos=(C15X + 3.81, C15Y + 1.27))
 wire(C15X, C15Y - 3.81, C15X, C15Y - 6.35)
@@ -457,8 +458,8 @@ wire(C15X, C15Y + 3.81, C15X, C15Y + 6.35)
 pwr("GND", C15X, C15Y + 6.35)
 
 # Rev 1.4: 10 uF +3V3 bulk capacitor near ADS1115 U69
-C17X, C17Y = 45.72, 200.66
-add_sym("Device:C", "C17", "10uF 10V", C17X, C17Y,
+C17X, C17Y = 53.34, 175.26
+add_sym("HallCamera:C", "C17", "10uF 10V", C17X, C17Y,
         fp="Capacitor_SMD:C_0805_2012Metric", mpn="", desc="10uF 10V X7R 0805 +3V3 Bulk (near ADS1115 U69)",
         ref_pos=(C17X + 3.81, C17Y - 1.27), val_pos=(C17X + 3.81, C17Y + 1.27))
 wire(C17X, C17Y - 3.81, C17X, C17Y - 6.35)
@@ -466,9 +467,9 @@ pwr("+3V3", C17X, C17Y - 6.35)
 wire(C17X, C17Y + 3.81, C17X, C17Y + 6.35)
 pwr("GND", C17X, C17Y + 6.35)
 
-for ref, netn, rx in [("R5", "I2C_SDA", 96.52), ("R6", "I2C_SCL", 109.22)]:
-    ry = 200.66
-    add_sym("Device:R", ref, "4.7k", rx, ry,
+for ref, netn, rx in [("R5", "I2C_SDA", 81.28), ("R6", "I2C_SCL", 101.60)]:
+    ry = 175.26
+    add_sym("HallCamera:R", ref, "4.7k", rx, ry,
             fp="Resistor_SMD:R_0603_1608Metric", mpn="RC0603FR-074K7L", desc="4.7k 1% 0603 I2C Pull-Up",
             ref_pos=(rx + 3.81, ry - 1.27), val_pos=(rx + 3.81, ry + 1.27))
     wire(rx, ry - 3.81, rx, ry - 6.35)
@@ -477,22 +478,25 @@ for ref, netn, rx in [("R5", "I2C_SDA", 96.52), ("R6", "I2C_SCL", 109.22)]:
     label(netn, rx, ry + 6.35, 0, "left")
 
 note(
-    "ADS1115 CONFIGURATION:\n"
+    "ADS1115 CONFIGURATION & ANALOG TRANSFER FUNCTION:\n"
     "- ADDR tied to GND -> 7-bit I2C address 0x48 (400 kHz Fast Mode).\n"
-    "- PGA +/-2.048 V FSR (62.5 uV/LSB) matches DRV5053OA 0.2-1.8 V\n"
-    "  output swing (1.0 V quiescent, -11 mV/mT -> 5.7 uT/LSB).\n"
+    "- PGA +/-2.048 V FSR (LSB = 62.5 uV) matches DRV5053OA 0.2-1.8 V swing.\n"
+    "- Sensor TF:  V_OUT(Bz) = 1.00 V + (-11.0 mV/mT) * Bz  (|Bz| <= 72.7 mT)\n"
+    "- Mux/ADC TF: V_ADC/V_OUT = Rin/(Rout + Ron + Rin) = 0.99985 (-148 ppm wc)\n"
+    "- Quantization: Code(Bz) = round(V_ADC / 62.5 uV) -> 5.68 uT/LSB\n"
+    "- Settling: ts(1 LSB) <= 209 ns wc vs 58 us guard window (>275x margin).\n"
     "- Monotonic ADC mapping: AIN0=MUX_OUT3 (U68), AIN1=MUX_OUT2 (U67),\n"
     "  AIN2=MUX_OUT1 (U66), AIN3=MUX_OUT0 (U65).",
-    25.40, 236.22, size=1.016
+    25.40, 251.46, size=1.016
 )
 
 # BLOCK 3: ANALOG MULTIPLEXERS (4x CD74HC4067)
-dashed_box(132.08, 20.32, 254.00, 274.32, "ANALOG MULTIPLEXERS (4x CD74HC4067)")
+dashed_box(132.08, 20.32, 254.00, 325.12, "ANALOG MULTIPLEXERS (4x CD74HC4067)")
 for i in range(4):
     mx = 185.42
-    my = 55.88 + i * 58.42
+    my = 66.04 + i * 71.12
     add_sym(
-        "Local:CD74HC4067", f"U{65+i}", "CD74HC4067", mx, my,
+        "HallCamera:CD74HC4067", f"U{65+i}", "CD74HC4067", mx, my,
         fp="Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm", mpn="CD74HC4067PWR",
         desc="16:1 Analog Multiplexer TSSOP-24",
         ref_pos=(mx - 7.62, my - 24.13), val_pos=(mx + 7.62, my - 24.13)
@@ -522,7 +526,7 @@ for i in range(4):
         label(f"HALL_R{2*i}C{c}", mx + 22.86, py_even, 0, "left")
 
     cx, cy = 147.32, my
-    add_sym("Device:C", f"C{11+i}", "100nF 16V", cx, cy,
+    add_sym("HallCamera:C", f"C{11+i}", "100nF 16V", cx, cy,
             fp="Capacitor_SMD:C_0603_1608Metric", mpn="CL10B104KO8NNNC", desc="100nF 16V X7R 0603",
             ref_pos=(cx + 3.81, cy - 1.27), val_pos=(cx + 3.81, cy + 1.27))
     wire(cx, cy - 3.81, cx, cy - 6.35)
@@ -531,19 +535,19 @@ for i in range(4):
     pwr("GND", cx, cy + 6.35)
 
 # BLOCK 4: 8x8 HALL SENSOR ARRAY (64x DRV5053OA)
-dashed_box(264.16, 20.32, 574.04, 274.32, "8x8 HALL SENSOR ARRAY (64x DRV5053OA, 5.0 mm PITCH ON PCB)")
+dashed_box(264.16, 20.32, 574.04, 325.12, "8x8 HALL SENSOR ARRAY (64x DRV5053OA, 5.0 mm PITCH ON PCB)")
 for r in range(8):
     ry = 45.72 + r * 27.94
     rcx = 279.40
     lcx = 270.51
-    add_sym("Device:C", f"C{201+r}", "100nF 16V", lcx, ry,
+    add_sym("HallCamera:C", f"C{201+r}", "100nF 16V", lcx, ry,
             fp="Capacitor_SMD:C_0402_1005Metric", mpn="", desc="100nF 16V X7R 0402 Col 0 Bypass",
             ref_pos=(lcx + 3.81, ry - 1.27), val_pos=(lcx + 3.81, ry + 1.27))
     wire(lcx, ry - 3.81, lcx, ry - 6.35)
     pwr("+5V_VBUS", lcx, ry - 6.35)
     wire(lcx, ry + 3.81, lcx, ry + 6.35)
     pwr("GND", lcx, ry + 6.35)
-    add_sym("Device:C", f"C{101+r}", "100nF 16V", rcx, ry,
+    add_sym("HallCamera:C", f"C{101+r}", "100nF 16V", rcx, ry,
             fp="Capacitor_SMD:C_0603_1608Metric", mpn="CL10B104KO8NNNC", desc="100nF 16V X7R 0603 Row Bypass",
             ref_pos=(rcx + 3.81, ry - 1.27), val_pos=(rcx + 3.81, ry + 1.27))
     wire(rcx, ry - 3.81, rcx, ry - 6.35)
@@ -555,10 +559,10 @@ for r in range(8):
         sx = 307.34 + c * 33.02
         ref = f"U{101 + r*8 + c}"
         add_sym(
-            "Local:DRV5053OA", ref, "DRV5053OA", sx, ry,
+            "HallCamera:DRV5053OA", ref, "DRV5053OA", sx, ry,
             fp="Package_TO_SOT_SMD:SOT-23", mpn="DRV5053OAQDBZR",
             desc="Analog Bipolar Hall-Effect Sensor -11mV/mT SOT-23",
-            ref_pos=(sx - 3.81, ry - 3.81), val_pos=(sx - 3.81, ry + 3.81), hide_val=(c > 0)
+            ref_pos=(sx - 3.81, ry - 3.81), val_pos=(sx + 6.35, ry + 3.81), hide_val=(c > 0)
         )
         wire(sx, ry - 5.08, sx, ry - 7.62)
         pwr("+5V_VBUS", sx, ry - 7.62)
@@ -568,23 +572,23 @@ for r in range(8):
         label(f"HALL_R{r}C{c}", sx + 10.16, ry, 0, "left")
 
 note(
-    "SENSOR ARRAY NOTES: 64x TI DRV5053OAQDBZR (SOT-23) on exact 5.0 x 5.0 mm grid (35 x 35 mm active area). "
-    "Internal LDO accepts 2.5-38 V; powered from +5V_VBUS with 100 nF X7R row bypass (C101-C108) plus 100 nF 0402 Col 0 bypass (C201-C208). "
-    "Output swings 0.2-1.8 V (1.0 V @ 0 mT, -11 mV/mT), safely within 3.3 V mux/ADC rails.",
-    269.24, 261.62, size=1.143
+    "SENSOR ARRAY NOTES & TRANSFER FUNCTION: 64x TI DRV5053OAQDBZR (SOT-23) on exact 5.0 x 5.0 mm grid (35 x 35 mm active area).\n"
+    "Internal LDO accepts 2.5-38 V; powered from +5V_VBUS with 100 nF X7R row bypass (C101-C108) plus 100 nF 0402 Col 0 bypass (C201-C208).\n"
+    "Transfer function: V_OUT(Bz) = V_Q + S*Bz = 1.00 V + (-11.0 mV/mT)*Bz; linear swing 0.2-1.8 V (safely within 3.3 V mux/ADC rails).",
+    269.24, 266.70, size=1.143
 )
 
 sch = (
     '(kicad_sch\n'
     '  (version 20250114)\n'
     '  (generator "make_hall_array_sch.py")\n'
-    '  (generator_version "1.4")\n'
+    '  (generator_version "1.5")\n'
     f'  (uuid "{ROOT_UUID}")\n'
     '  (paper "A2")\n'
     '  (title_block\n'
     '    (title "8x8 Hall Camera (Pico 2 + DRV5053OA)")\n'
-    '    (date "2026-12-23")\n'
-    '    (rev "1.4")\n'
+    '    (date "2026-12-25")\n'
+    '    (rev "1.5")\n'
     '    (company "Open Hardware (MIT)")\n'
     '    (comment 1 "4-Layer FR-4 (1.6 mm), Matte Black Soldermask, White Silkscreen, ENIG")\n'
     '    (comment 2 "Split Power: +5V_VBUS -> 64x DRV5053OA | +3V3 -> 4x CD74HC4067 + ADS1115")\n'
@@ -603,3 +607,26 @@ sch = (
 with open(OUT_SCH, "w", encoding="utf-8") as f:
     f.write(sch)
 print(f"Wrote {OUT_SCH} ({len(sch)} bytes)")
+
+# Also write self-contained project symbol library + sym-lib-table so ERC has 0 lib_symbol_issues warnings
+sym_lib_body = make_lib_symbols().replace('(symbol "HallCamera:', '(symbol "')
+sym_lib = (
+    '(kicad_symbol_lib\n'
+    '  (version 20241209)\n'
+    '  (generator "make_hall_array_sch.py")\n'
+    '  (generator_version "1.5")\n'
+    + sym_lib_body + '\n'
+    ')\n'
+)
+OUT_SYM = os.path.join(HW, "HallCamera.kicad_sym")
+with open(OUT_SYM, "w", encoding="utf-8") as f:
+    f.write(sym_lib)
+OUT_SYMTAB = os.path.join(HW, "sym-lib-table")
+with open(OUT_SYMTAB, "w", encoding="utf-8") as f:
+    f.write(
+        '(sym_lib_table\n'
+        '  (version 7)\n'
+        '  (lib (name "HallCamera")(type "KiCad")(uri "${KIPRJMOD}/HallCamera.kicad_sym")(options "")(descr "Self-contained 8x8 Hall Camera symbols"))\n'
+        ')\n'
+    )
+print(f"Wrote {OUT_SYM} and {OUT_SYMTAB}")

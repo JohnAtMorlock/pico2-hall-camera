@@ -1,17 +1,19 @@
 # Design Report: 8×8 Hall-Effect Magnetic Camera PCB (Raspberry Pi Pico 2 / RP2350 + DRV5053OA)
 
 **Project:** Open Hardware (MIT) — 8×8 Hall-sensor array magnetic imaging  
-**Board:** `hall_array_8x8.kicad_pcb` & `hall_array_8x8.kicad_sch` (**Rev 1.4**, 108.0 × 60.0 mm, 4-layer FR-4, fabrication-ready)  
+**Board:** `hall_array_8x8.kicad_pcb` & `hall_array_8x8.kicad_sch` (**Rev 1.5**, 108.0 × 60.0 mm, 4-layer FR-4, fabrication-ready)  
 **Date:** Wednesday, December 23, 2026 (America/Denver)  
 **Ambient assumption:** 25 °C. IC junction ceiling ≤ 100 °C.
 
-![KiCad 10 3D render of the Rev 1.4 carrier board](figures/fig00_pcb_3d_render.png)
+![KiCad 10 3D render of the Rev 1.5 carrier board](figures/fig00_pcb_3d_render.png)
 
 ## 1. Overview & Requirements
 
 The carrier board integrates a drop-in **Raspberry Pi Pico 2** module (`U1`, MPN `SC1631`, RP2350A + 4 MB flash + crystal + RT6150B 3.3 V regulator + USB micro-B + BOOTSEL) with an **8×8 array of TI DRV5053OA linear Hall sensors** (`U101`–`U164`) on an exact 5.0 × 5.0 mm grid, read through **four CD74HC4067 16:1 analog multiplexers** (`U65`–`U68`) into one **TI ADS1115 16-bit I²C ADC** (`U69`).
 
-**Rev 1.4 Pre-Fabrication Release:** Keeps the Rev 1.3 100% orthogonal routing and adds the pre-fabrication audit fixes: corrected multiplexer order code `CD74HC4067PWR` (`U65`–`U68`), a 4.7 µF `+5V_VBUS` bulk capacitor `C16` next to Pico 2 pin 40, a 10 µF `+3V3` bulk capacitor `C17` next to `U69`, eight 0402 100 nF column-0 bypass capacitors `C201`–`C208` on the left edge of sensor column 0, and the `ADS1115` `ALERT/RDY` output (pin 2) routed to Pico 2 pin 29 (`GP22`). KiCad 10.0.8 reports **0 DRC errors, 0 DRC warnings, 0 unconnected items, 0 diagonal tracks, 0 ERC errors and 0 schematic-parity issues**.
+**Rev 1.5 QA-Gated Engineering Release (Drop-In Compatible with Rev 1.4):** Preserves the exact 108.0 × 60.0 mm board outline, 4× M3 mounting hole pattern, USB-edge Pico 2 placement, 5.0 mm-pitch 8×8 Hall array geometry, and 100% orthogonal 4-layer routing of Rev 1.4, while closing every schematic, silkscreen, zone-island, and build-automation audit item: (1) resolved all 24 `kicad-schematic-linter` aesthetic/geometric violations (including the `C17` wire-through-body error, `C15`/`R5`/`R6` label collisions, `U65`–`U68` inter-mux power-label overlaps, and `U101`–`U157` pin-3 text overlaps) and eliminated all 301 `lib_symbol_issues` ERC warnings via a self-contained `HallCamera.kicad_sym` library; (2) added explicit sensor-to-mux-to-ADC analog transfer-function equations directly on the schematic; (3) corrected `C16` and `C17` silkscreen reference designators from 90° to 0° for 100% single-direction silkscreen orientation and upgraded the `ADS1115` block header to knockout text; (4) enforced `ISLAND_REMOVAL_MODE_ALWAYS` on all four copper zones; and (5) introduced a single-command deterministic rebuild pipeline (`build_all.py`) regenerating schematic, PCB, QA gates, Gerbers, BOM/CPL, 3D STEP (0 missing models), 2D/3D renders, ngspice corners, and A4 PDF reports together.  
+
+**Prior Rev 1.4 Baseline:** Keeps the Rev 1.3 100% orthogonal routing and adds the pre-fabrication audit fixes: corrected multiplexer order code `CD74HC4067PWR` (`U65`–`U68`), a 4.7 µF `+5V_VBUS` bulk capacitor `C16` next to Pico 2 pin 40, a 10 µF `+3V3` bulk capacitor `C17` next to `U69`, eight 0402 100 nF column-0 bypass capacitors `C201`–`C208` on the left edge of sensor column 0, and the `ADS1115` `ALERT/RDY` output (pin 2) routed to Pico 2 pin 29 (`GP22`). KiCad 10.0.8 reports **0 DRC errors, 0 DRC warnings, 0 unconnected items, 0 diagonal tracks, 0 ERC errors and 0 schematic-parity issues**.
 
 | Parameter | Specification |
 |---|---|
@@ -107,17 +109,17 @@ No power MOSFETs or wound magnetics are present on this carrier board. The 64 se
 
 ## 5. 4-Layer Copper Stackup, SI/PI & Verification Summary
 
-![4-layer copper stackup composite of Rev 1.4](figures/fig00b_pcb_4layers.png)
+![4-layer copper stackup composite of Rev 1.5](figures/fig00b_pcb_4layers.png)
 
 
 - **Reference plane integrity (Bogatin SI):** `In1.Cu` is one solid, uninterrupted `GND` plane directly adjacent to `F.Cu`, providing a continuous low-inductance return path under all 64 analog Hall traces and digital I²C/mux lines. `In2.Cu` carries the split power plane (`+3V3` from `x = 136.5` to `156.3 mm`; `+5V_VBUS` from `x = 157.5 mm` to right edge; `1.2 mm` isolation gap). `B.Cu` carries orthogonal control/ADC routing inside a stitched `GND` pour.
 - **Via fencing & geometry:** 327 through-hole vias including perimeter and analog/digital isolation ground fences; **647 orthogonal track segments (0 diagonal)**; 90° rotations only; 104 footprints (95 BOM parts + 4× M3 + 5× test points); 8 selective visible refs (`U1`, `U65`–`U69`, `C16`, `C17`).
 - **KiCad 10.0.8 PCB DRC (`--severity-all`):** **0 errors, 0 warnings, 0 unconnected items**.
-- **KiCad 10.0.8 Schematic ERC (`--severity-error`):** **0 errors** (matching schematic in `hall_array_8x8.kicad_sch`, shown below).
+- **KiCad 10.0.8 Schematic ERC (`--severity-all`) & `kicad-schematic-linter` QA Gate:** **0 ERC errors, 0 ERC warnings, 0 aesthetic/geometric violations, 0 wire crossings** (down from 24 aesthetic/geometric violations and 301 `lib_symbol_issues` ERC warnings in Rev 1.4, resolved via layout cleanup and the self-contained `HallCamera.kicad_sym` + `sym-lib-table` library; matching schematic shown below).
 - **KiCad 10.0.8 schematic parity (`pcb drc --schematic-parity`):** **0 issues**. PCB footprints carry their library nicknames (resolved through the project `fp-lib-table`), and PCB net names match the schematic netlist: power nets `GND`, `+3V3`, `+5V_VBUS` without a prefix, local labels such as `/I2C_SDA` with the root-sheet `/`.
 
-![KiCad 10 schematic of the Rev 1.4 board](figures/fig00c_schematic.png)
-- **Fabrication package (`kicad/fab/`):** `hall_array_8x8_rev1.4_gerbers.zip` (11 Gerbers + job file, separate `hall_array_8x8-PTH.drl` and `hall_array_8x8-NPTH.drl` Excellon drills with one drill map each), JLCPCB `hall_array_8x8_rev1.4_bom.csv` (with `LCSC Part #` column) and `hall_array_8x8_rev1.4_cpl.csv` (`Designator,Mid X,Mid Y,Layer,Rotation`), plus Interactive HTML BoM `kicad/bom/hall_array_8x8_ibom.html`. `U1` (Pico 2) is marked **DNP / manual post-reflow** in the BOM and left out of the CPL, because the castellated module is soldered by hand after reflow. `DRV5053OAQDBZR` is LCSC `C165150`; the other LCSC codes are marked `TBD (verify before JLCPCB order)`.
+![KiCad 10 schematic of the Rev 1.5 board](figures/fig00c_schematic.png)
+- **Fabrication package (`fab/`):** `hall_array_8x8_rev1.5_gerbers.zip` (11 Gerbers + job file, separate `hall_array_8x8-PTH.drl` and `hall_array_8x8-NPTH.drl` Excellon drills with one drill map each), JLCPCB `hall_array_8x8_rev1.5_bom.csv` (with `LCSC Part #` column) and `hall_array_8x8_rev1.5_cpl.csv` (`Designator,Mid X,Mid Y,Layer,Rotation`), plus Interactive HTML BoM `fab/hall_array_8x8_ibom.html`. `U1` (Pico 2) is marked **DNP / manual post-reflow** in the BOM and left out of the CPL, because the castellated module is soldered by hand after reflow. `DRV5053OAQDBZR` is LCSC `C165150`; the other LCSC codes are marked `TBD (verify before JLCPCB order)`.
 
 ## 6. Analog Readout Corners, I²C Rise Time & VBUS Inrush (ngspice-44.2)
 

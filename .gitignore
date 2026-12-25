@@ -9,3 +9,4 @@ sim/figures/
 *.lck
 fp-info-cache
 *.log
+ltspice/runs/

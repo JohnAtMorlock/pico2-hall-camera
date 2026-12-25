@@ -1,0 +1,21 @@
+{
+  "source": "hall_array_8x8.kicad_sch",
+  "sheets_linted": [
+    "/"
+  ],
+  "total_violations": 0,
+  "counts_by_severity": {},
+  "counts_by_rule": {},
+  "wire_crossings_by_sheet": {
+    "/": 0
+  },
+  "erc": {
+    "status": "ok",
+    "kicad_version": "10.0.8",
+    "errors": 0,
+    "warnings": 0,
+    "exclusions": 0,
+    "total": 0
+  },
+  "violations": []
+}

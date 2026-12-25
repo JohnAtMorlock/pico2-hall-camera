@@ -1,0 +1,7 @@
+=== KiCad Schematic Aesthetic/QA Lint: hall_array_8x8.kicad_sch ===
+Sheets linted: /
+Total violations: 0  |  Severities: {}
+Wire crossings by sheet: {'/': 0}
+ERC (ok): 0 error(s), 0 warning(s), 0 exclusion(s)
+
+No aesthetic/QA violations found.

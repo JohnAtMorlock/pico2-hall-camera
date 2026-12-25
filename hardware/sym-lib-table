@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "HallCamera")(type "KiCad")(uri "${KIPRJMOD}/HallCamera.kicad_sym")(options "")(descr "Self-contained 8x8 Hall Camera symbols"))
+)

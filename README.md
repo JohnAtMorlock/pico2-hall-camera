@@ -1,7 +1,7 @@
 <h1 align="center">Pico 2 8×8 Hall-Effect Magnetic Camera</h1>
 
 <p align="center">
-  <img src="docs/figures/fig00_pcb_3d_render.png" alt="Pico 2 8x8 Hall-Effect Magnetic Camera Rev 1.4" width="100%">
+  <img src="docs/figures/fig00_pcb_3d_render.png" alt="Pico 2 8x8 Hall-Effect Magnetic Camera Rev 1.5" width="100%">
 </p>
 
 <p align="center">
@@ -14,12 +14,12 @@
 - **B — PCB trace:** single straight trace, **2.0 mm wide × 60 mm long**, carrying **10 A**, **2 mm** above the Hall elements (stand-off measured from the trace surface; 16 conversions averaged per pixel). The field reverses sign across the trace, giving the red/blue pair of lobes.
 
 <p align="center">
-  <strong>64× DRV5053OA Hall sensors (5 mm pitch) · Raspberry Pi Pico 2 (RP2350) · 4× CD74HC4067PWR · 16-bit ADS1115 · 4-layer Rev 1.4</strong>
+  <strong>64× DRV5053OA Hall sensors (5 mm pitch) · Raspberry Pi Pico 2 (RP2350) · 4× CD74HC4067PWR · 16-bit ADS1115 · 4-layer Rev 1.5</strong>
 </p>
 
 An open-hardware 8×8 magnetic field imaging board (35 × 35 mm active area) paired with a Python Biot–Savart forward simulator, two-point per-pixel calibration pipeline, and regularized downward-continuation solver.
 
-## Hardware overview (Rev 1.4)
+## Hardware overview (Rev 1.5)
 
 | Item | Specification |
 |---|---|
@@ -46,9 +46,9 @@ The Pico 2's onboard `RT6150B` 3.3 V regulator is rated for 300 mA max external 
 
 Ready-to-order manufacturing files are in [`fab/`](fab/):
 
-- [`fab/hall_array_8x8_rev1.4_gerbers.zip`](fab/hall_array_8x8_rev1.4_gerbers.zip) — 11 Gerber layers + separate `hall_array_8x8-PTH.drl` and `hall_array_8x8-NPTH.drl` Excellon drills + drill maps (4-layer JLCPCB standard rules, 0.15 mm min trace/space, 0.30/0.60 mm vias).
-- [`fab/hall_array_8x8_rev1.4_bom.csv`](fab/hall_array_8x8_rev1.4_bom.csv) — JLCPCB BOM with `LCSC Part #` column; `U1` Pico 2 marked DNP / manual post-reflow.
-- [`fab/hall_array_8x8_rev1.4_cpl.csv`](fab/hall_array_8x8_rev1.4_cpl.csv) — JLCPCB pick-and-place CPL (94 top-side placements, `U1` excluded).
+- [`fab/hall_array_8x8_rev1.5_gerbers.zip`](fab/hall_array_8x8_rev1.5_gerbers.zip) — 11 Gerber layers + separate `hall_array_8x8-PTH.drl` and `hall_array_8x8-NPTH.drl` Excellon drills + drill maps (4-layer JLCPCB standard rules, 0.15 mm min trace/space, 0.30/0.60 mm vias).
+- [`fab/hall_array_8x8_rev1.5_bom.csv`](fab/hall_array_8x8_rev1.5_bom.csv) — JLCPCB BOM with `LCSC Part #` column; `U1` Pico 2 marked DNP / manual post-reflow.
+- [`fab/hall_array_8x8_rev1.5_cpl.csv`](fab/hall_array_8x8_rev1.5_cpl.csv) — JLCPCB pick-and-place CPL (94 top-side placements, `U1` excluded).
 - [`fab/hall_array_8x8_ibom.html`](fab/hall_array_8x8_ibom.html) — Interactive HTML BoM (generated with KiCad PCM `InteractiveHtmlBom`) for hand-solder or bench inspection.
 
 Full engineering documentation—theory of operation, channel mapping, power budget, worst-case V/I/P/T derating tables, and fabrication checks—is in [`docs/DESIGN_REPORT.pdf`](docs/DESIGN_REPORT.pdf) and [`docs/DFM_REPORT.pdf`](docs/DFM_REPORT.pdf).
@@ -87,15 +87,15 @@ PYTHONPATH=src pytest -q tests         # run 17 unit & consistency tests
 
 ```text
 hardware/
-  hall_array_8x8.kicad_pcb             KiCad 10 4-layer board (Rev 1.4)
+  hall_array_8x8.kicad_pcb             KiCad 10 4-layer board (Rev 1.5)
   fp-lib-table                         Footprint library table (portable ${KICAD10_FOOTPRINT_DIR})
   hall_array_8x8.kicad_sch             Matching KiCad 10 schematic (0 ERC errors)
   hall_array_8x8.kicad_pro             KiCad 10 project & DRC rules
   scripts/                             Deterministic PCB and schematic generators
 fab/
-  hall_array_8x8_rev1.4_gerbers.zip    Gerbers + separate PTH/NPTH drills
-  hall_array_8x8_rev1.4_bom.csv        JLCPCB Bill of Materials (U1 DNP)
-  hall_array_8x8_rev1.4_cpl.csv        Pick-and-place CPL (top side)
+  hall_array_8x8_rev1.5_gerbers.zip    Gerbers + separate PTH/NPTH drills
+  hall_array_8x8_rev1.5_bom.csv        JLCPCB Bill of Materials (U1 DNP)
+  hall_array_8x8_rev1.5_cpl.csv        Pick-and-place CPL (top side)
   hall_array_8x8_ibom.html             Interactive HTML BoM
 docs/
   DESIGN_REPORT.pdf / .md              Design report with V/I/P/T derating tables

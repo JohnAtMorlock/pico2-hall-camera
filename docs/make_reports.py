@@ -7,9 +7,9 @@ from weasyprint import HTML
 HERE = os.path.dirname(os.path.abspath(__file__))
 CSS = """
 @page { size: A4; margin: 18mm 14mm 16mm 14mm;
-  @top-left { content: "OPEN HARDWARE (MIT) · 8×8 HALL CAMERA (PICO 2 / RP2350) · REV 1.4";
+  @top-left { content: "OPEN HARDWARE (MIT) · 8×8 HALL CAMERA (PICO 2 / RP2350) · REV 1.5";
              font: bold 7.5pt 'DejaVu Sans', sans-serif; color: #333; }
-  @bottom-left { content: "OPEN HARDWARE (MIT) · 8×8 Hall Camera · Rev 1.4"; font: 8pt 'DejaVu Sans', sans-serif; color: #555; }
+  @bottom-left { content: "OPEN HARDWARE (MIT) · 8×8 Hall Camera · Rev 1.5"; font: 8pt 'DejaVu Sans', sans-serif; color: #555; }
   @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt 'DejaVu Sans', sans-serif; color: #555; } }
 body { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 9.6pt; line-height: 1.38; color: #111; }
 h1 { font-size: 16pt; border-bottom: 2px solid #222; padding-bottom: 4px; margin-top: 0; }
@@ -26,7 +26,7 @@ code { font-family: 'DejaVu Sans Mono', monospace; font-size: 8.3pt; }
 for name in ("DESIGN_REPORT", "DFM_REPORT"):
     src = os.path.join(HERE, name + ".md")
     body = markdown.markdown(open(src, encoding="utf-8").read(), extensions=["tables"])
-    html = f"<!doctype html><html><head><meta charset='utf-8'><title>{name.replace('_', ' ').title()} Rev 1.4</title><style>{CSS}</style></head><body>{body}</body></html>"
+    html = f"<!doctype html><html><head><meta charset='utf-8'><title>{name.replace('_', ' ').title()} Rev 1.5</title><style>{CSS}</style></head><body>{body}</body></html>"
     out = os.path.join(HERE, name + ".pdf")
     HTML(string=html, base_url=HERE).write_pdf(out)
     print("wrote", out)

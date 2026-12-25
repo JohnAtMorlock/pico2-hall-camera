@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build a 100% fabrication-ready 4-layer Raspberry Pi Pico 2 (RP2350) + 8x8 DRV5053OA
-Hall-sensor array PCB (Rev 1.4) in KiCad 10.
+Hall-sensor array PCB (Rev 1.5) in KiCad 10.
 
 Follows the project PCB design style and reporting guidelines:
   - Blackout aesthetic: matte-black soldermask, white silkscreen, ENIG gold pads
@@ -21,7 +21,7 @@ from pcbnew import VECTOR2I, FromMM, ToMM
 # Library locations: override with KICAD_FOOTPRINT_DIR / KICAD_3DMODEL_DIR if installed elsewhere
 FP = os.environ.get("KICAD_FOOTPRINT_DIR", "/usr/share/kicad/footprints")
 if not os.path.isdir(FP):
-    for _cand in ("/usr/share/kicad/footprints", "/usr/local/share/kicad/footprints"):
+    for _cand in ("/workspace/kicad10/AppDir/share/kicad/footprints", "/usr/share/kicad/footprints", "/usr/local/share/kicad/footprints"):
         if os.path.isdir(_cand):
             FP = _cand
             break
@@ -55,8 +55,8 @@ ds.m_SilkClearance = FromMM(0.05)
 
 tb = b.GetTitleBlock()
 tb.SetTitle("8x8 Hall-Effect Magnetic Camera (Raspberry Pi Pico 2 / RP2350 + DRV5053OA)")
-tb.SetRevision("1.4")
-tb.SetDate("2026-12-23")
+tb.SetRevision("1.5")
+tb.SetDate("2026-12-25")
 tb.SetCompany("Open Hardware (MIT)")
 tb.SetComment(0, "4-Layer FR-4 (1.6 mm), Matte Black Soldermask, White Silkscreen, ENIG")
 
@@ -713,11 +713,11 @@ add_via(r6_p1[0] - 1.0, r6_p1[1], "+3V3", size=0.50, drill=0.25)
 # C16: 4.7 uF 16 V X7R 0805 bulk on +5V_VBUS, right of Pico 2 pin 40 (USB inrush < 10 uF)
 c16 = place(
     "Capacitor_SMD", "C_0805_2012Metric", "C16", "4.7uF 16V",
-    135.2, 89.3, rot=270, show_ref=True, ref_offset=(2.0, 0.0),  # moved 1.0 mm down: clear of the shifted Pico GND label
+    135.2, 89.3, rot=270, show_ref=True, ref_offset=(2.6, -0.4),  # horizontal 0 deg, single-direction silkscreen
     pad_nets={"1": "+5V_VBUS", "2": "GND"},
     mpn="", desc="4.7uF 16V X7R 0805 VBUS Bulk (near Pico 2 pin 40)"
 )
-c16.Reference().SetTextAngleDegrees(90)
+c16.Reference().SetTextAngleDegrees(0)
 c16_p1 = pad_xy(c16, "1")  # +5V_VBUS (lower pad, rot 90)
 c16_p2 = pad_xy(c16, "2")  # GND (upper pad)
 print("C16 pads", c16_p1, c16_p2)
@@ -730,11 +730,11 @@ add_via(c16_p2[0] + 1.3, c16_p2[1], "GND", size=0.50, drill=0.25)
 # C17: 10 uF 10 V X7R 0805 bulk on +3V3, left of C15 / ADS1115 U69, over the In2.Cu +3V3 plane
 c17 = place(
     "Capacitor_SMD", "C_0805_2012Metric", "C17", "10uF 10V",
-    139.8, 131.0, rot=90, show_ref=True, ref_offset=(-1.9, 0.0),
+    139.8, 131.0, rot=90, show_ref=True, ref_offset=(0.0, 2.3),  # horizontal 0 deg, single-direction silkscreen
     pad_nets={"1": "+3V3", "2": "GND"},
     mpn="", desc="10uF 10V X7R 0805 +3V3 Bulk (near ADS1115 U69)"
 )
-c17.Reference().SetTextAngleDegrees(90)
+c17.Reference().SetTextAngleDegrees(0)
 c17_p1 = pad_xy(c17, "1")
 c17_p2 = pad_xy(c17, "2")
 print("C17 pads", c17_p1, c17_p2)
@@ -807,6 +807,7 @@ def add_plane_zone(layer, net_name, inset=0.5):
     z.SetLayer(layer); z.SetNet(nets[net_name])
     z.SetMinThickness(FromMM(0.2)); z.SetLocalClearance(FromMM(0.2))
     z.SetThermalReliefGap(FromMM(0.25)); z.SetThermalReliefSpokeWidth(FromMM(0.3))
+    z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
     poly = z.Outline(); poly.NewOutline()
     for px, py in [(X0+inset, Y0+inset), (X1-inset, Y0+inset), (X1-inset, Y1-inset), (X0+inset, Y1-inset)]:
         poly.Append(FromMM(px), FromMM(py))
@@ -818,6 +819,7 @@ def add_rect_zone(layer, net_name, xa, ya, xb, yb, clearance=0.25):
     z.SetLayer(layer); z.SetNet(nets[net_name])
     z.SetMinThickness(FromMM(0.2)); z.SetLocalClearance(FromMM(clearance))
     z.SetThermalReliefGap(FromMM(0.25)); z.SetThermalReliefSpokeWidth(FromMM(0.3))
+    z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
     poly = z.Outline(); poly.NewOutline()
     for px, py in [(xa, ya), (xb, ya), (xb, yb), (xa, yb)]:
         poly.Append(FromMM(px), FromMM(py))
@@ -835,13 +837,13 @@ pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 # 8a. Section callouts and bottom title (shared baselines, balanced spacing)
 # Title banner (knockout) moved to the left of the bottom band to free room for the QR code
 silk_text("8x8 HALL CAMERA", 175.3, 130.75, size=1.0, thick=0.17, bold=True, knockout=True)
-silk_text("PICO 2 (RP2350)  ·  REV 1.4", 175.3, 133.15, size=1.0, thick=0.17, bold=True, knockout=True)
+silk_text("PICO 2 (RP2350)  ·  REV 1.5", 175.3, 133.15, size=1.0, thick=0.17, bold=True, knockout=True)
 silk_text("64x DRV5053OA  ·  5.0 mm PITCH", CX_ARR, Y0 + 4.0, size=0.85, thick=0.15, knockout=True)
 silk_text("4x CD74HC4067", MUX_X, Y0 + 4.0, size=0.85, thick=0.15, knockout=True)
 # Repository QR code (bottom-right, front silkscreen): 29 x 29 modules x 0.32 mm + 2-module quiet zone = 10.56 mm
 _qr_rects, _qr_side = silk_qr(194.2, 132.0, module=0.32, quiet=2)
 print(f"QR code: {_qr_side:.2f} mm square, {_qr_rects} silkscreen rectangles, url {QR_URL}")
-silk_text("ADS1115", ADC_X + 10.5, Y0 + 51.0, size=0.8, thick=0.14)
+silk_text("ADS1115", ADC_X + 10.5, Y0 + 51.0, size=0.85, thick=0.15, bold=True, knockout=True)
 
 # 8b. Pico 2 right-edge pinout labels: left-aligned column, each centred on its pad
 PIN_LBL_X = 133.05
@@ -883,7 +885,7 @@ for (px, py, sx, sy) in [(ax0, ay0, 1, 1), (ax1, ay0, -1, 1), (ax0, ay1, 1, -1),
 
 # 8h. Back silkscreen: minimal technical spec block in the clear area below the array
 BACK = pcbnew.B_SilkS
-silk_text("8x8 HALL-EFFECT MAGNETIC CAMERA · REV 1.4", 178.5, 125.95, size=0.80, thick=0.14, layer=BACK, bold=True)
+silk_text("8x8 HALL-EFFECT MAGNETIC CAMERA · REV 1.5", 178.5, 125.95, size=0.80, thick=0.14, layer=BACK, bold=True)
 silk_text("64x DRV5053OA (5.0 mm PITCH, +5V VBUS) · 4x CD74HC4067 · ADS1115 (0x48)", 178.5, 127.45, size=0.80, thick=0.14, layer=BACK)
 silk_text("USB 5V VIA PICO 2 VBUS · 3V3 READOUT (<2 mA) · OPEN HARDWARE (MIT)", 178.5, 128.95, size=0.80, thick=0.14, layer=BACK)
 
